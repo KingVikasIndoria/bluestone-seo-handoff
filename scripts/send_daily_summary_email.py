@@ -252,13 +252,30 @@ def generate_report():
     # 30-day blog traffic
     overall_clicks = overall.get("total_clicks", 0)
     overall_imp = overall.get("total_impressions", 0)
-    overall_ctr = overall.get("avg_ctr", 0)
+    # CTR as Google defines it: total clicks / total impressions.
+    # (overall["avg_ctr"] is a mean of per-article CTRs, which reads ~40x too high.)
+    overall_ctr = round(overall_clicks / overall_imp * 100, 2) if overall_imp else 0
     overall_pos = overall.get("avg_position", 0)
 
     # GA4 & UTM Campaign Data
     ga4_data = fetch_ga4_utm_data()
     ga4_summary = ga4_data.get("summary", {})
     ga4_campaigns = ga4_data.get("campaigns", [])
+
+    # Reporting periods, shown in the email so every number has its dates
+    def _fmt(d, year=True):
+        return d.strftime("%-d %b %Y") if year else d.strftime("%-d %b")
+    def _period(start_s, end_s):
+        try:
+            a = datetime.strptime(start_s, "%Y-%m-%d"); b = datetime.strptime(end_s, "%Y-%m-%d")
+            return f"{_fmt(a, a.year != b.year)} – {_fmt(b)}"
+        except Exception:
+            return "last 30 days"
+    gsc_period = _period(meta.get("start_date", ""), meta.get("end_date", ""))
+    ga4_period = _period(ga4_data.get("start_date", ""), ga4_data.get("end_date", "")) if ga4_data.get("start_date") else "last 30 days"
+    cur_week = next((w for w in weeks_3w if w["is_current"]), None)
+    week_period = f"Mon {_fmt(cur_week['start'], False)} – Sun {_fmt(cur_week['end'])}" if cur_week else "this week"
+    pivot_label = sc.get("pivot_date", "July 16, 2026")
 
     ga4_campaign_rows = ""
     for c in ga4_campaigns:
@@ -280,7 +297,7 @@ def generate_report():
         </tr>
         """
     
-    # Blogs published in the past day (latest 6 articles written)
+    # The 6 newest articles, however old: the label must not promise a time window
     blogs_with_date = [b for b in all_blogs if b.get("raw_date")]
     blogs_with_date.sort(key=lambda x: x.get("raw_date", ""), reverse=True)
     recent_published = blogs_with_date[:6]
@@ -365,6 +382,15 @@ def generate_report():
           <p style="margin: 0; font-size: 13px; color: #cbd5e1;">Live Data Sync: <strong>{generated_at}</strong></p>
         </div>
 
+        <!-- Reporting timeline -->
+        <div style="background: #f1f5f9; padding: 12px 30px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; line-height: 1.7;">
+          <strong style="color:#0f172a;">🗓️ Reporting period</strong><br/>
+          • <strong>Google Search (clicks, impressions, CTR, rank):</strong> {gsc_period} <span style="color:#64748b;">(Google shares search data with a 2–3 day delay)</span><br/>
+          • <strong>Blog → store visits (GA4):</strong> {ga4_period}<br/>
+          • <strong>Weekly publishing target:</strong> {week_period}<br/>
+          • <strong>Indexing progress:</strong> all posts published since {pivot_label}, as of {generated_at}
+        </div>
+
         <div style="padding: 24px 30px;">
           
           <!-- Exactly 3 KPI Cards -->
@@ -373,6 +399,7 @@ def generate_report():
             <div style="display: table-cell; width: 33.3%; padding-right: 8px;">
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 12px; text-align: center;">
                 <div style="font-size: 10px; text-transform: uppercase; color: #4338ca; font-weight: 700; letter-spacing: 0.5px;">Last 30 Days Clicks</div>
+                <div style="font-size: 9px; color: #94a3b8;">{gsc_period}</div>
                 <div style="font-size: 24px; font-weight: 800; color: #4f46e5; margin: 6px 0 2px 0;">{overall_clicks:,}</div>
                 <div style="font-size: 11px; color: #16a34a; font-weight: 700;">{overall_ctr}% CTR <span style="color:#64748b; font-weight:500;">({new_strat.get('total_clicks', 0):,} Strategy)</span></div>
               </div>
@@ -381,6 +408,7 @@ def generate_report():
             <div style="display: table-cell; width: 33.3%; padding-right: 4px; padding-left: 4px;">
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 12px; text-align: center;">
                 <div style="font-size: 10px; text-transform: uppercase; color: #0369a1; font-weight: 700; letter-spacing: 0.5px;">Last 30 Days Imp.</div>
+                <div style="font-size: 9px; color: #94a3b8;">{gsc_period}</div>
                 <div style="font-size: 24px; font-weight: 800; color: #0284c7; margin: 6px 0 2px 0;">{overall_imp:,}</div>
                 <div style="font-size: 11px; color: #0284c7; font-weight: 700;">Avg Pos: {overall_pos} <span style="color:#64748b; font-weight:500;">({new_strat.get('total_impressions', 0):,} Strategy)</span></div>
               </div>
@@ -389,6 +417,7 @@ def generate_report():
             <div style="display: table-cell; width: 33.4%; padding-left: 8px;">
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 12px; text-align: center;">
                 <div style="font-size: 10px; text-transform: uppercase; color: #047857; font-weight: 700; letter-spacing: 0.5px;">This Week's Target (100)</div>
+                <div style="font-size: 9px; color: #94a3b8;">{week_period}</div>
                 <div style="font-size: 22px; font-weight: 800; color: #059669; margin: 4px 0 4px 0;">{published_this_week} / 100 <span style="font-size: 13px; color: #64748b; font-weight: 600;">Blogs</span></div>
                 <!-- Clean Progress Bar -->
                 <div style="background: #e2e8f0; border-radius: 6px; height: 8px; overflow: hidden; margin: 6px 0 5px 0;">
@@ -436,41 +465,41 @@ def generate_report():
           <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px 20px; margin-bottom: 26px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
             <div style="display: table; width: 100%; margin-bottom: 6px;">
               <div style="display: table-cell; font-size: 13px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🛍️ Blog → BlueStone Store Landings (Commercial Attribution)</div>
-              <div style="display: table-cell; text-align: right; font-size: 11px; color: #16a34a; font-weight: 600;">● Connected & Live (Last 30 Days Rolling Window)</div>
+              <div style="display: table-cell; text-align: right; font-size: 11px; color: #16a34a; font-weight: 600;">● Live GA4 • {ga4_period}</div>
             </div>
             <div style="font-size: 12px; color: #64748b; margin-bottom: 14px;">
-              Tracking commercial intent over the <strong>Last 30 Days</strong> from <strong>blog.bluestone.com</strong> readers who clicked through to <strong>bluestone.com</strong> product display pages (PDPs) &amp; curated collections.
+              Visits from <strong>{ga4_period}</strong> by <strong>blog.bluestone.com</strong> readers who clicked through to <strong>bluestone.com</strong> product display pages (PDPs) &amp; curated collections.
             </div>
             
             <!-- Quick metrics row -->
             <div style="display: table; width: 100%; background: #f8fafc; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid #e2e8f0;">
               <div style="display: table-cell; width: 25%; text-align: center;">
-                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Blog → Store Clicks</div>
+                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Blog → Store Visits</div>
                 <div style="font-size: 17px; font-weight: 800; color: #4f46e5; margin-top: 2px;">{ga4_summary.get('total_blog_sessions', 0):,}</div>
-                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Total PDP sessions</div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Visits that came from the blog</div>
               </div>
               <div style="display: table-cell; width: 25%; text-align: center; border-left: 1px solid #e2e8f0;">
-                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Engaged Visitors</div>
+                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Store Visitors</div>
                 <div style="font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px;">{ga4_summary.get('unique_shoppers', ga4_summary.get('total_blog_sessions', 0)):,}</div>
-                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Active store browsers</div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Unique people</div>
               </div>
               <div style="display: table-cell; width: 25%; text-align: center; border-left: 1px solid #e2e8f0;">
                 <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Store Eng. Rate</div>
                 <div style="font-size: 17px; font-weight: 800; color: #16a34a; margin-top: 2px;">{ga4_summary.get('avg_engagement_rate', '0%')}</div>
-                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">High interaction rate</div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Engaged visits ÷ visits</div>
               </div>
               <div style="display: table-cell; width: 25%; text-align: center; border-left: 1px solid #e2e8f0;">
-                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Commercial Intent Signals</div>
+                <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700;">Key Events</div>
                 <div style="font-size: 17px; font-weight: 800; color: #d97706; margin-top: 2px;">{ga4_summary.get('assisted_add_to_carts', 0)}</div>
-                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Pricing &amp; spec checks</div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">Product views + visit starts</div>
               </div>
             </div>
 
             <!-- Explanatory note on definitions -->
             <div style="background: #f8fafc; border-left: 3px solid #3b82f6; padding: 8px 12px; border-radius: 6px; font-size: 11px; color: #475569; line-height: 1.4; margin-bottom: 14px;">
-              <strong>ℹ️ Definitions (30-Day Window):</strong><br/>
-              • <strong>Engaged Store Visitors:</strong> Unique readers exploring product pages (browsers, not completed orders).<br/>
-              • <strong>Commercial Intent Signals:</strong> High-intent actions like checking live gold rates, purity/sizes, or cart starts (intent signals, not final sales).
+              <strong>ℹ️ What these mean ({ga4_period}):</strong><br/>
+              • <strong>Store Visitors:</strong> unique people who reached bluestone.com from the blog. These are browsers, not orders.<br/>
+              • <strong>Key Events:</strong> the events marked as key events in GA4 for this property: product page views (<em>product_display</em>) and visit starts (<em>session_start</em>). Not sales.
             </div>
 
             <!-- UTM Table -->
@@ -479,9 +508,9 @@ def generate_report():
                 <tr style="background: #f1f5f9;">
                   <th style="padding: 8px 10px; text-align: left; font-size: 10px; text-transform: uppercase; color: #64748b;">Product / Page on BlueStone.com</th>
                   <th style="padding: 8px 10px; text-align: left; font-size: 10px; text-transform: uppercase; color: #64748b;">Design Category</th>
-                  <th style="padding: 8px 10px; text-align: right; font-size: 10px; text-transform: uppercase; color: #64748b;">Direct Clicks</th>
+                  <th style="padding: 8px 10px; text-align: right; font-size: 10px; text-transform: uppercase; color: #64748b;">Visits</th>
                   <th style="padding: 8px 10px; text-align: right; font-size: 10px; text-transform: uppercase; color: #64748b;">Visitors</th>
-                  <th style="padding: 8px 10px; text-align: right; font-size: 10px; text-transform: uppercase; color: #64748b;">Intent Signals</th>
+                  <th style="padding: 8px 10px; text-align: right; font-size: 10px; text-transform: uppercase; color: #64748b;">Key Events</th>
                 </tr>
               </thead>
               <tbody>
@@ -489,12 +518,13 @@ def generate_report():
               </tbody>
             </table>
             <div style="font-size: 11px; color: #94a3b8; margin-top: 8px; text-align: right;">
-              Tracking Source: {ga4_data.get('source')} (Referral &amp; UTM attribution • Rolling 30 Days)
+              Tracking Source: {ga4_data.get('source')} (Referral &amp; UTM attribution • {ga4_period})
             </div>
           </div>
 
           <!-- Strategy Pivot Table -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">📊 Strategy Pivot Performance Breakdown</h2>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">New Strategy = posts published on or after {pivot_label}. Clicks and rank: {gsc_period}. Indexed: ever shown in Google results, as of today.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -536,6 +566,7 @@ def generate_report():
 
           <!-- 3-Week Publish Volume -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">📅 Publish Volume (Last 3 Weeks)</h2>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -548,8 +579,8 @@ def generate_report():
             </tbody>
           </table>
 
-          <!-- Recently Published Articles (Past 24-48 Hours) -->
-          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Recently Published Articles (Past 24–48 Hours)</h2>
+          <!-- Latest 6 Published Articles -->
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Latest Published Articles (Newest 6)</h2>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -565,6 +596,7 @@ def generate_report():
 
           <!-- Recently Indexed Articles -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🔍 Top Recently Indexed Strategy Articles</h2>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">First indexed = first day the article appeared in Google results. Impressions and clicks: {gsc_period}.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -580,6 +612,80 @@ def generate_report():
           </table>
 
           <!-- Footer button -->
+          <!-- Metric definitions & timeline -->
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">📖 Metric Definitions &amp; Timeline</h2>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0;">
+            <thead>
+              <tr style="background: #f8fafc;">
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Metric</th>
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">What it means</th>
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Period</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Clicks</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Times someone clicked a blog.bluestone.com article in Google Search results (Google Search Console).</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{gsc_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Impressions</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Times a blog article was shown in Google Search results.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{gsc_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">CTR</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Clicks ÷ impressions, across all blog articles.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{gsc_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Avg position / rank</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Average Google ranking of each article, averaged across articles. 1 is the top result; lower is better.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{gsc_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Strategy vs legacy</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Strategy = posts published on or after {pivot_label}; legacy = posts published before it.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">By publish date</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Weekly target</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, against a target of 100.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{week_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Indexed / indexing rate</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">A post counts as indexed once it has appeared in Google results at least once. The count never goes down. Rate = indexed ÷ published.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">Since {pivot_label}, as of today</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Blog → store visits</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Visits to bluestone.com that came from the blog (GA4 sessions with a blog.bluestone.com referrer or a blog source).</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{ga4_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Store visitors</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Unique people behind those visits.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{ga4_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Store engagement rate</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Engaged visits ÷ visits. GA4 counts a visit as engaged if it lasts 10+ seconds, views 2+ pages, or has a key event.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{ga4_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Key events</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">GA4 key events from those visits: product page views and visit starts. Not sales.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{ga4_period}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Monthly charts</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Google Search clicks and impressions per calendar month. The current month is still in progress.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">Last 6 months</td>
+              </tr>
+            </tbody>
+          </table>
+
           <div style="text-align: center; padding: 18px 0 8px 0;">
             <a href="https://kingvikasindoria.github.io/bluestone-seo-handoff/" style="display: inline-block; background: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 700; box-shadow: 0 4px 10px rgba(79,70,229,0.35);">Open Live SEO Dashboard →</a>
           </div>
@@ -601,20 +707,40 @@ BlueStone SEO & GEO Daily Report 🔍 - {report_date}
 Generated: {generated_at}
 Live Dashboard: https://kingvikasindoria.github.io/bluestone-seo-handoff/
 
-Key Metrics (Last 30 Days):
+Reporting period:
+- Google Search (clicks, impressions, CTR, rank): {gsc_period} (Google data arrives 2-3 days late)
+- Blog -> store visits (GA4): {ga4_period}
+- Weekly publishing target: {week_period}
+- Indexing progress: posts published since {pivot_label}, as of {generated_at}
+
+Key Metrics:
 - Blog Clicks (30d): {overall_clicks:,} ({overall_ctr}% CTR) • {new_strat.get('total_clicks', 0):,} Strategy
 - Blog Impressions (30d): {overall_imp:,} (Avg Pos: {overall_pos}) • {new_strat.get('total_impressions', 0):,} Strategy
 - This Week's Target: {published_this_week} / 100 Published ({target_pct}% of Target, {remaining_blogs} remaining)
 - Strategy Indexing Progress: {strat_rate}% ({new_strat.get('indexed_count', 0)}/{new_strat.get('count', 0)})
 
-GA4 Commercial Attribution (Trailing 30-Day Window):
-- Blog -> Store Clicks: {ga4_summary.get('total_blog_sessions', 0):,}
-- Engaged Store Visitors: {ga4_summary.get('unique_shoppers', ga4_summary.get('total_blog_sessions', 0)):,} (Unique readers exploring PDPs - browsers, not completed orders)
+GA4 Blog -> Store ({ga4_period}):
+- Blog -> Store Visits: {ga4_summary.get('total_blog_sessions', 0):,}
+- Store Visitors: {ga4_summary.get('unique_shoppers', ga4_summary.get('total_blog_sessions', 0)):,} (unique people - browsers, not orders)
 - Store Engagement Rate: {ga4_summary.get('avg_engagement_rate', '0%')}
-- Commercial Intent Signals: {ga4_summary.get('assisted_add_to_carts', 0)} (Live gold rates, purity/sizes & cart starts - intent signals, not final sales)
+- Key Events: {ga4_summary.get('assisted_add_to_carts', 0)} (product page views + visit starts - not sales)
 
-Recently Published Articles (Past 24-48h):
+Latest Published Articles (Newest 6):
 """ + "\n".join([f"- {b.get('title')} ({b.get('published_date', '')})" for b in recent_published]) + f"""
+
+Metric Definitions & Timeline:
+- Clicks: Times someone clicked a blog.bluestone.com article in Google Search results (Google Search Console). [{gsc_period}]
+- Impressions: Times a blog article was shown in Google Search results. [{gsc_period}]
+- CTR: Clicks ÷ impressions, across all blog articles. [{gsc_period}]
+- Avg position / rank: Average Google ranking of each article, averaged across articles. 1 is the top result; lower is better. [{gsc_period}]
+- Strategy vs legacy: Strategy = posts published on or after {pivot_label}; legacy = posts published before it. [By publish date]
+- Weekly target: Blog posts published on WordPress this week, against a target of 100. [{week_period}]
+- Indexed / indexing rate: A post counts as indexed once it has appeared in Google results at least once. The count never goes down. Rate = indexed ÷ published. [Since {pivot_label}, as of today]
+- Blog → store visits: Visits to bluestone.com that came from the blog (GA4 sessions with a blog.bluestone.com referrer or a blog source). [{ga4_period}]
+- Store visitors: Unique people behind those visits. [{ga4_period}]
+- Store engagement rate: Engaged visits ÷ visits. GA4 counts a visit as engaged if it lasts 10+ seconds, views 2+ pages, or has a key event. [{ga4_period}]
+- Key events: GA4 key events from those visits: product page views and visit starts. Not sales. [{ga4_period}]
+- Monthly charts: Google Search clicks and impressions per calendar month. The current month is still in progress. [Last 6 months]
 
 Charts Included:
 1. Monthly Organic Clicks (Last 6 Months)

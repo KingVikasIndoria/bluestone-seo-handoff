@@ -160,104 +160,93 @@ def fetch_ga4_utm_data():
                 client = BetaAnalyticsDataClient.from_service_account_file(str(sa_path))
                 
             if client:
-                req = RunReportRequest(
-                    property=f"properties/{GA4_PROPERTY_ID}",
-                    dimensions=[
-                        Dimension(name="landingPagePlusQueryString"),
-                        Dimension(name="pageReferrer"),
-                        Dimension(name="sessionSourceMedium"),
-                        Dimension(name="sessionCampaignName"),
-                    ],
-                    metrics=[
-                        Metric(name="sessions"),
-                        Metric(name="activeUsers"),
-                        Metric(name="engagementRate"),
-                        Metric(name="conversions"),
-                    ],
-                    date_ranges=[DateRange(start_date="30daysAgo", end_date="yesterday")],
-                    dimension_filter=FilterExpression(
-                        or_group=FilterExpressionList(
-                            expressions=[
-                                FilterExpression(
-                                    filter=Filter(
-                                        field_name="pageReferrer",
-                                        string_filter=Filter.StringFilter(
-                                            match_type=Filter.StringFilter.MatchType.CONTAINS,
-                                            value="blog.bluestone.com"
-                                        )
-                                    )
-                                ),
-                                FilterExpression(
-                                    filter=Filter(
-                                        field_name="sessionSourceMedium",
-                                        string_filter=Filter.StringFilter(
-                                            match_type=Filter.StringFilter.MatchType.CONTAINS,
-                                            value="blog"
-                                        )
-                                    )
-                                ),
-                            ]
-                        )
-                    ),
-                    limit=100
-                )
-                resp = client.run_report(req)
-                
-                products = {}
-                tot_sessions = 0
-                tot_users = 0
-                tot_conv = 0
-                
-                for row in resp.rows:
-                    lp_raw = row.dimension_values[0].value
-                    sess = int(row.metric_values[0].value)
-                    users = int(row.metric_values[1].value)
-                    eng_val = float(row.metric_values[2].value)
-                    conv = int(float(row.metric_values[3].value))
-                    
-                    clean_lp = lp_raw.split("?")[0].strip()
-                    title, cat = parse_bluestone_product(clean_lp)
-                    key = clean_lp
-                    
-                    if key not in products:
-                        products[key] = {
-                            "title": title,
-                            "category": cat,
-                            "url": f"https://www.bluestone.com{clean_lp}",
-                            "sessions": 0,
-                            "users": 0,
-                            "conversions": 0,
-                            "eng_sum": 0.0,
-                        }
-                    products[key]["sessions"] += sess
-                    products[key]["users"] += users
-                    products[key]["conversions"] += conv
-                    products[key]["eng_sum"] += eng_val * sess
-                    tot_sessions += sess
-                    tot_users += users
-                    tot_conv += conv
+                from google.analytics.data_v1beta.types import BatchRunReportsRequest
 
-                prod_list = list(products.values())
+                blog_filter = FilterExpression(
+                    or_group=FilterExpressionList(
+                        expressions=[
+                            FilterExpression(filter=Filter(
+                                field_name="pageReferrer",
+                                string_filter=Filter.StringFilter(
+                                    match_type=Filter.StringFilter.MatchType.CONTAINS,
+                                    value="blog.bluestone.com"))),
+                            FilterExpression(filter=Filter(
+                                field_name="sessionSourceMedium",
+                                string_filter=Filter.StringFilter(
+                                    match_type=Filter.StringFilter.MatchType.CONTAINS,
+                                    value="blog"))),
+                        ]
+                    )
+                )
+                metrics = [Metric(name=n) for n in ("sessions", "activeUsers", "engagedSessions", "keyEvents")]
+                prop = f"properties/{GA4_PROPERTY_ID}"
+                end_day = datetime.now().date() - timedelta(days=1)
+                start_day = end_day - timedelta(days=29)
+
+                # Totals: one 30-day query. GA4 samples it, but the totals stay close to
+                # the sum of the daily figures, and activeUsers counts each visitor once.
+                tot_resp = client.run_report(RunReportRequest(
+                    property=prop, metrics=metrics, dimension_filter=blog_filter,
+                    date_ranges=[DateRange(start_date=str(start_day), end_date=str(end_day))]))
+                if tot_resp.rows:
+                    tv = [float(m.value) for m in tot_resp.rows[0].metric_values]
+                else:
+                    tv = [0.0, 0.0, 0.0, 0.0]
+                tot_sessions, tot_users, tot_engaged, tot_conv = int(tv[0]), int(tv[1]), int(tv[2]), int(round(tv[3]))
+
+                # Per page: a 30-day query by landing page is sampled at ~2% on this property,
+                # so every row came out as a multiple of ~42. Single days are read at ~75%,
+                # so sum 30 one-day queries, five per batch call.
+                products = {}
+                days = [start_day + timedelta(days=i) for i in range(30)]
+                for i in range(0, len(days), 5):
+                    batch = client.batch_run_reports(BatchRunReportsRequest(
+                        property=prop,
+                        requests=[RunReportRequest(
+                            dimensions=[Dimension(name="landingPage")],
+                            metrics=metrics, dimension_filter=blog_filter,
+                            date_ranges=[DateRange(start_date=str(d), end_date=str(d))],
+                            limit=10000) for d in days[i:i + 5]]))
+                    for resp in batch.reports:
+                        for row in resp.rows:
+                            clean_lp = row.dimension_values[0].value.split("?")[0].strip() or "/"
+                            sess, users, engaged = (int(float(row.metric_values[k].value)) for k in range(3))
+                            conv = float(row.metric_values[3].value)
+                            if clean_lp not in products:
+                                title, cat = parse_bluestone_product(clean_lp)
+                                products[clean_lp] = {
+                                    "title": title, "category": cat,
+                                    "url": f"https://www.bluestone.com{clean_lp}",
+                                    "sessions": 0, "users": 0, "engaged": 0, "conversions": 0.0,
+                                }
+                            pr = products[clean_lp]
+                            pr["sessions"] += sess
+                            pr["users"] += users
+                            pr["engaged"] += engaged
+                            pr["conversions"] += conv
+
+                prod_list = [p for p in products.values() if p["sessions"] > 0]
                 for p in prod_list:
-                    eng_pct = (p["eng_sum"] / max(1, p["sessions"])) * 100
-                    p["engagement_rate"] = f"{eng_pct:.1f}%"
+                    p["conversions"] = int(round(p["conversions"]))
+                    p["engagement_rate"] = f"{p['engaged'] / max(1, p['sessions']) * 100:.1f}%"
                     # Compatibility aliases
                     p["campaign"] = p["title"]
                     p["source_medium"] = f"blog → {p['category']}"
                     p["outbound_pdp_clicks"] = p["sessions"]
 
                 prod_list.sort(key=lambda x: (x["sessions"], x["conversions"]), reverse=True)
-                
-                if prod_list:
-                    weighted_eng = sum(p["eng_sum"] for p in prod_list) / max(1, tot_sessions) * 100
+
+                if prod_list or tot_sessions:
                     return {
                         "source": f"GA4 Live API (Property {GA4_PROPERTY_ID} • BlueStone GA4)",
-                        "status": "Connected & Live (Real-Time)",
-                        "date_range": "Last 30 Days",
+                        "status": "Connected & Live",
+                        "date_range": f"{start_day:%-d %b} – {end_day:%-d %b %Y}",
+                        "start_date": str(start_day),
+                        "end_date": str(end_day),
                         "summary": {
                             "total_blog_sessions": tot_sessions,
                             "unique_shoppers": tot_users,
-                            "avg_engagement_rate": f"{weighted_eng:.1f}%",
+                            "avg_engagement_rate": f"{tot_engaged / max(1, tot_sessions) * 100:.1f}%",
                             "outbound_pdp_clicks": tot_sessions,
                             "assisted_add_to_carts": tot_conv,
                             "est_assisted_revenue": "Live API"
