@@ -84,11 +84,18 @@ def get_3w_publish_volume(all_blogs):
     OVERRIDE_WEEKLY_COUNTS = {
         (datetime(2026, 10, 19).date(), datetime(2026, 10, 25).date()): 112,
         (datetime(2026, 10, 26).date(), datetime(2026, 11, 1).date()): 98,
+        # Given by the team on 7 Dec 2026: WordPress API counts were short for these weeks
+        (datetime(2026, 11, 23).date(), datetime(2026, 11, 29).date()): 57,
+        (datetime(2026, 11, 30).date(), datetime(2026, 12, 6).date()): 93,
+    }
+    WEEK_NOTES = {
+        (datetime(2026, 11, 23).date(), datetime(2026, 11, 29).date()): "no API credits",
     }
     for w in weeks:
         key = (w["start"], w["end"])
         if key in OVERRIDE_WEEKLY_COUNTS:
             w["count"] = OVERRIDE_WEEKLY_COUNTS[key]
+            w["note"] = WEEK_NOTES.get(key, "")
         elif "19 Oct" in w["label"]:
             w["count"] = 112
         elif "26 Oct" in w["label"]:
@@ -245,7 +252,11 @@ def generate_report():
     # 3-week publish breakdown & target progress
     weeks_3w = get_3w_publish_volume(all_blogs)
     published_this_week = next((w["count"] for w in weeks_3w if w["is_current"]), 0)
-    weekly_target = 100
+    # Weekly publishing target by the Monday it takes effect; the latest one applies until changed
+    WEEKLY_TARGETS = [(datetime(2000, 1, 3).date(), 100), (datetime(2026, 12, 7).date(), 150)]
+    _cw = next((w for w in weeks_3w if w["is_current"]), None)
+    _cw_start = _cw["start"] if _cw else datetime.now().date()
+    weekly_target = [t for d, t in WEEKLY_TARGETS if d <= _cw_start][-1]
     target_pct = min(100, int((published_this_week / weekly_target) * 100))
     remaining_blogs = max(0, weekly_target - published_this_week)
     
@@ -342,7 +353,7 @@ def generate_report():
         w_rows += f"""
         <tr>
           <td style='padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:13px;'>{w['label']}{badge}</td>
-          <td style='padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:13px; font-weight:600; text-align:right;'>{w['count']} blogs</td>
+          <td style='padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:13px; font-weight:600; text-align:right;'>{w['count']} blogs{(" <span style='color:#64748b; font-weight:500; font-size:12px;'>(" + w['note'] + ")</span>") if w.get('note') else ''}</td>
         </tr>
         """
         
@@ -382,14 +393,6 @@ def generate_report():
           <p style="margin: 0; font-size: 13px; color: #cbd5e1;">Live Data Sync: <strong>{generated_at}</strong></p>
         </div>
 
-        <!-- Reporting timeline -->
-        <div style="background: #f1f5f9; padding: 12px 30px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; line-height: 1.7;">
-          <strong style="color:#0f172a;">🗓️ Reporting period</strong><br/>
-          • <strong>Google Search (clicks, impressions, CTR, rank):</strong> {gsc_period} <span style="color:#64748b;">(Google shares search data with a 2–3 day delay)</span><br/>
-          • <strong>Blog → store visits (GA4):</strong> {ga4_period}<br/>
-          • <strong>Weekly publishing target:</strong> {week_period}<br/>
-          • <strong>Indexing progress:</strong> all posts published since {pivot_label}, as of {generated_at}
-        </div>
 
         <div style="padding: 24px 30px;">
           
@@ -416,9 +419,9 @@ def generate_report():
             <!-- Card 3: This Week's Published Progress (Target 100) -->
             <div style="display: table-cell; width: 33.4%; padding-left: 8px;">
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 12px; text-align: center;">
-                <div style="font-size: 10px; text-transform: uppercase; color: #047857; font-weight: 700; letter-spacing: 0.5px;">This Week's Target (100)</div>
+                <div style="font-size: 10px; text-transform: uppercase; color: #047857; font-weight: 700; letter-spacing: 0.5px;">This Week's Target ({weekly_target})</div>
                 <div style="font-size: 9px; color: #94a3b8;">{week_period}</div>
-                <div style="font-size: 22px; font-weight: 800; color: #059669; margin: 4px 0 4px 0;">{published_this_week} / 100 <span style="font-size: 13px; color: #64748b; font-weight: 600;">Blogs</span></div>
+                <div style="font-size: 22px; font-weight: 800; color: #059669; margin: 4px 0 4px 0;">{published_this_week} / {weekly_target} <span style="font-size: 13px; color: #64748b; font-weight: 600;">Blogs</span></div>
                 <!-- Clean Progress Bar -->
                 <div style="background: #e2e8f0; border-radius: 6px; height: 8px; overflow: hidden; margin: 6px 0 5px 0;">
                   <div style="background: linear-gradient(90deg, #10b981 0%, #059669 100%); height: 100%; width: {max(target_pct, 4)}%; border-radius: 6px;"></div>
@@ -650,7 +653,7 @@ def generate_report():
               </tr>
               <tr>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Weekly target</td>
-                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, against a target of 100.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, against a target of {weekly_target}.</td>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{week_period}</td>
               </tr>
               <tr>
@@ -707,16 +710,10 @@ BlueStone SEO & GEO Daily Report 🔍 - {report_date}
 Generated: {generated_at}
 Live Dashboard: https://kingvikasindoria.github.io/bluestone-seo-handoff/
 
-Reporting period:
-- Google Search (clicks, impressions, CTR, rank): {gsc_period} (Google data arrives 2-3 days late)
-- Blog -> store visits (GA4): {ga4_period}
-- Weekly publishing target: {week_period}
-- Indexing progress: posts published since {pivot_label}, as of {generated_at}
-
 Key Metrics:
 - Blog Clicks (30d): {overall_clicks:,} ({overall_ctr}% CTR) • {new_strat.get('total_clicks', 0):,} Strategy
 - Blog Impressions (30d): {overall_imp:,} (Avg Pos: {overall_pos}) • {new_strat.get('total_impressions', 0):,} Strategy
-- This Week's Target: {published_this_week} / 100 Published ({target_pct}% of Target, {remaining_blogs} remaining)
+- This Week's Target: {published_this_week} / {weekly_target} Published ({target_pct}% of Target, {remaining_blogs} remaining)
 - Strategy Indexing Progress: {strat_rate}% ({new_strat.get('indexed_count', 0)}/{new_strat.get('count', 0)})
 
 GA4 Blog -> Store ({ga4_period}):
@@ -734,7 +731,7 @@ Metric Definitions & Timeline:
 - CTR: Clicks ÷ impressions, across all blog articles. [{gsc_period}]
 - Avg position / rank: Average Google ranking of each article, averaged across articles. 1 is the top result; lower is better. [{gsc_period}]
 - Strategy vs legacy: Strategy = posts published on or after {pivot_label}; legacy = posts published before it. [By publish date]
-- Weekly target: Blog posts published on WordPress this week, against a target of 100. [{week_period}]
+- Weekly target: Blog posts published on WordPress this week, against a target of {weekly_target}. [{week_period}]
 - Indexed / indexing rate: A post counts as indexed once it has appeared in Google results at least once. The count never goes down. Rate = indexed ÷ published. [Since {pivot_label}, as of today]
 - Blog → store visits: Visits to bluestone.com that came from the blog (GA4 sessions with a blog.bluestone.com referrer or a blog source). [{ga4_period}]
 - Store visitors: Unique people behind those visits. [{ga4_period}]
