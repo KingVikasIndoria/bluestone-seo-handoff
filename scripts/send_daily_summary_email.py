@@ -21,6 +21,7 @@ import os
 import sys
 import json
 import smtplib
+import subprocess
 import requests
 from datetime import datetime, timedelta
 from email.mime.multipart import MIMEMultipart
@@ -42,12 +43,22 @@ if ENV_FILE.exists():
                 k, v = line.split("=", 1)
                 os.environ.setdefault(k.strip(), v.strip())
 
+# Festival keeper pages refreshed and expanded count as blogs written in the week of their refresh date
+REFRESHED_JSON_PATH = SCRIPT_DIR.parent / "refreshed_blogs.json"
+def load_refreshed():
+    try:
+        with open(REFRESHED_JSON_PATH, "r", encoding="utf-8") as f:
+            rows = json.load(f).get("refreshed", [])
+        return [r for r in rows if r.get("date")]
+    except FileNotFoundError:
+        return []
+
 try:
     from ga4_analytics import fetch_ga4_utm_data
 except ImportError:
     from scripts.ga4_analytics import fetch_ga4_utm_data
 
-def get_3w_publish_volume(all_blogs):
+def get_3w_publish_volume(all_blogs, refreshed=()):
     now = datetime.now()
     dist_to_mon = now.weekday()
     current_mon = datetime(now.year, now.month, now.day) - timedelta(days=dist_to_mon)
@@ -63,7 +74,8 @@ def get_3w_publish_volume(all_blogs):
             "end": w_end.date(),
             "label": label,
             "is_current": (i == 2),
-            "count": 0
+            "count": 0,
+            "refreshed": 0
         })
     
     for b in all_blogs:
@@ -76,6 +88,16 @@ def get_3w_publish_volume(all_blogs):
                         w["count"] += 1
             except Exception:
                 pass
+
+    for r in refreshed:
+        try:
+            dt = datetime.strptime(r["date"][:10], "%Y-%m-%d").date()
+        except Exception:
+            continue
+        for w in weeks:
+            if w["start"] <= dt <= w["end"]:
+                w["count"] += 1
+                w["refreshed"] += 1
     
     # Fixed historical adjustments requested for past reporting weeks:
     # 19 Oct - 25 Oct: 112 blogs
@@ -95,7 +117,10 @@ def get_3w_publish_volume(all_blogs):
         key = (w["start"], w["end"])
         if key in OVERRIDE_WEEKLY_COUNTS:
             w["count"] = OVERRIDE_WEEKLY_COUNTS[key]
+            w["refreshed"] = 0
             w["note"] = WEEK_NOTES.get(key, "")
+        elif w["refreshed"]:
+            w["note"] = f"incl. {w['refreshed']} refreshed festival pages"
         elif "19 Oct" in w["label"]:
             w["count"] = 112
         elif "26 Oct" in w["label"]:
@@ -250,8 +275,10 @@ def generate_report():
             festive_count += 1
 
     # 3-week publish breakdown & target progress
-    weeks_3w = get_3w_publish_volume(all_blogs)
+    refreshed_all = load_refreshed()
+    weeks_3w = get_3w_publish_volume(all_blogs, refreshed_all)
     published_this_week = next((w["count"] for w in weeks_3w if w["is_current"]), 0)
+    refreshed_this_week = next((w["refreshed"] for w in weeks_3w if w["is_current"]), 0)
     # Weekly publishing target by the Monday it takes effect; the latest one applies until changed
     WEEKLY_TARGETS = [(datetime(2000, 1, 3).date(), 100), (datetime(2026, 12, 7).date(), 150)]
     _cw = next((w for w in weeks_3w if w["is_current"]), None)
@@ -374,6 +401,43 @@ def generate_report():
         </tr>
         """
 
+    # Refreshed festival pages this week, grouped, for the card note and their own table
+    cw = next((w for w in weeks_3w if w["is_current"]), None)
+    refreshed_week = [r for r in refreshed_all if cw and cw["start"] <= datetime.strptime(r["date"][:10], "%Y-%m-%d").date() <= cw["end"]]
+    refreshed_card_note = (f'<div style="font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 2px;">incl. {refreshed_this_week} refreshed festival pages</div>'
+                           if refreshed_this_week else "")
+    groups = {}
+    for r in refreshed_week:
+        groups.setdefault(r.get("group", "Other"), []).append(r)
+    refreshed_rows = ""
+    for g, rows in groups.items():
+        links = ", ".join(f"<a href='{r.get('link', '#')}' style='color:#1e293b; text-decoration:none;' target='_blank'>{r.get('title', '')}</a>" for r in rows[:3])
+        more = f" <span style='color:#64748b;'>+{len(rows) - 3} more</span>" if len(rows) > 3 else ""
+        refreshed_rows += f"""
+        <tr>
+          <td style='padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:13px; font-weight:600; vertical-align:top; white-space:nowrap;'>{g}</td>
+          <td style='padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:12px; color:#334155;'>{links}{more}</td>
+          <td style='padding:8px 10px; border-bottom:1px solid #e2e8f0; font-size:13px; font-weight:600; text-align:right; vertical-align:top;'>{len(rows)}</td>
+        </tr>
+        """
+    refreshed_section = "" if not refreshed_week else f"""
+          <!-- Festival pages refreshed this week -->
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🔁 Festival Pages Refreshed This Week ({len(refreshed_week)})</h2>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Pages that already rank, rewritten and expanded for the 2027 season (new sections, verified dates, duplicates merged in). Each counts as a blog written this week.</div>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
+            <thead>
+              <tr style="background: #f8fafc;">
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Festival</th>
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Pages</th>
+                <th style="padding: 8px 10px; text-align: right; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {refreshed_rows}
+            </tbody>
+          </table>
+"""
+
     strat_rate = new_strat.get("indexing_rate", 0)
     overall_rate = overall.get("indexing_rate", 0)
 
@@ -421,7 +485,7 @@ def generate_report():
               <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 12px; text-align: center;">
                 <div style="font-size: 10px; text-transform: uppercase; color: #047857; font-weight: 700; letter-spacing: 0.5px;">This Week's Target ({weekly_target})</div>
                 <div style="font-size: 9px; color: #94a3b8;">{week_period}</div>
-                <div style="font-size: 22px; font-weight: 800; color: #059669; margin: 4px 0 4px 0;">{published_this_week} / {weekly_target} <span style="font-size: 13px; color: #64748b; font-weight: 600;">Blogs</span></div>
+                <div style="font-size: 22px; font-weight: 800; color: #059669; margin: 4px 0 4px 0;">{published_this_week} / {weekly_target} <span style="font-size: 13px; color: #64748b; font-weight: 600;">Blogs</span></div>{refreshed_card_note}
                 <!-- Clean Progress Bar -->
                 <div style="background: #e2e8f0; border-radius: 6px; height: 8px; overflow: hidden; margin: 6px 0 5px 0;">
                   <div style="background: linear-gradient(90deg, #10b981 0%, #059669 100%); height: 100%; width: {max(target_pct, 4)}%; border-radius: 6px;"></div>
@@ -569,7 +633,7 @@ def generate_report():
 
           <!-- 3-Week Publish Volume -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">📅 Publish Volume (Last 3 Weeks)</h2>
-          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date.</div>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date, plus festival pages refreshed that week.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -582,6 +646,7 @@ def generate_report():
             </tbody>
           </table>
 
+{refreshed_section}
           <!-- Latest 6 Published Articles -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Latest Published Articles (Newest 6)</h2>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
@@ -653,7 +718,7 @@ def generate_report():
               </tr>
               <tr>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Weekly target</td>
-                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, against a target of {weekly_target}.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, plus festival pages refreshed and expanded this week, against a target of {weekly_target}.</td>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{week_period}</td>
               </tr>
               <tr>
@@ -713,7 +778,7 @@ Live Dashboard: https://kingvikasindoria.github.io/bluestone-seo-handoff/
 Key Metrics:
 - Blog Clicks (30d): {overall_clicks:,} ({overall_ctr}% CTR) • {new_strat.get('total_clicks', 0):,} Strategy
 - Blog Impressions (30d): {overall_imp:,} (Avg Pos: {overall_pos}) • {new_strat.get('total_impressions', 0):,} Strategy
-- This Week's Target: {published_this_week} / {weekly_target} Published ({target_pct}% of Target, {remaining_blogs} remaining)
+- This Week's Target: {published_this_week} / {weekly_target} Blogs ({target_pct}% of Target, {remaining_blogs} remaining){f" - incl. {refreshed_this_week} refreshed festival pages" if refreshed_this_week else ""}
 - Strategy Indexing Progress: {strat_rate}% ({new_strat.get('indexed_count', 0)}/{new_strat.get('count', 0)})
 
 GA4 Blog -> Store ({ga4_period}):
@@ -722,7 +787,7 @@ GA4 Blog -> Store ({ga4_period}):
 - Store Engagement Rate: {ga4_summary.get('avg_engagement_rate', '0%')}
 - Key Events: {ga4_summary.get('assisted_add_to_carts', 0)} (product page views + visit starts - not sales)
 
-Latest Published Articles (Newest 6):
+""" + (f"Festival Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6):
 """ + "\n".join([f"- {b.get('title')} ({b.get('published_date', '')})" for b in recent_published]) + f"""
 
 Metric Definitions & Timeline:
@@ -731,7 +796,7 @@ Metric Definitions & Timeline:
 - CTR: Clicks ÷ impressions, across all blog articles. [{gsc_period}]
 - Avg position / rank: Average Google ranking of each article, averaged across articles. 1 is the top result; lower is better. [{gsc_period}]
 - Strategy vs legacy: Strategy = posts published on or after {pivot_label}; legacy = posts published before it. [By publish date]
-- Weekly target: Blog posts published on WordPress this week, against a target of {weekly_target}. [{week_period}]
+- Weekly target: Blog posts published on WordPress this week, plus festival pages refreshed and expanded this week, against a target of {weekly_target}. [{week_period}]
 - Indexed / indexing rate: A post counts as indexed once it has appeared in Google results at least once. The count never goes down. Rate = indexed ÷ published. [Since {pivot_label}, as of today]
 - Blog → store visits: Visits to bluestone.com that came from the blog (GA4 sessions with a blog.bluestone.com referrer or a blog source). [{ga4_period}]
 - Store visitors: Unique people behind those visits. [{ga4_period}]
@@ -746,6 +811,29 @@ Charts Included:
 
     subject = f"BlueStone SEO & GEO Daily Report 🔍 - {report_date}"
     return subject, html_content, plain_content
+
+MAIL_APP_SCRIPT = '''on run argv
+  tell application "Mail"
+    set m to make new outgoing message with properties {subject:item 1 of argv, content:item 2 of argv, visible:false}
+    set html content of m to item 3 of argv
+    repeat with i from 4 to count of argv
+      tell m to make new to recipient at end of to recipients with properties {address:item i of argv}
+    end repeat
+    send m
+  end tell
+end run'''
+
+def send_via_mail_app(subject, html_content, plain_content, recipients):
+    """Send through macOS Mail.app (local previews only). Mail.app must be signed in."""
+    res = subprocess.run(
+        ["osascript", "-e", MAIL_APP_SCRIPT, subject, plain_content, html_content, *recipients],
+        capture_output=True, text=True, timeout=120
+    )
+    if res.returncode != 0:
+        print(f"❌ Failed to send via Mail.app: {res.stderr.strip()}")
+        return False
+    print(f"✅ Daily SEO performance email handed to Mail.app for: {', '.join(recipients)}")
+    return True
 
 def write_report_file(subject, html_content, plain_content):
     """Write the report for the Apps Script mailer to collect as a GitHub Actions artifact."""
@@ -767,6 +855,9 @@ def send_email():
     if not recipients:
         print("⚠️ No valid recipient email addresses specified.")
         return False
+
+    if os.environ.get("EMAIL_VIA", "").strip() == "mail_app":
+        return send_via_mail_app(subject, html_content, plain_content, recipients)
 
     resend_api_key = os.environ.get("RESEND_API_KEY", "").strip()
     resend_success_count = 0
