@@ -62,6 +62,30 @@ def normalize_url(url):
 def extract_slug(url):
     return url.strip().rstrip('/').split('/')[-1]
 
+def gsc_article_url(raw_url):
+    """The article a GSC page row belongs to. GSC lists every '#section' jump link and every
+    '?utm_...' RSS copy as its own URL; they belong to the article itself."""
+    return normalize_url(raw_url.split('#', 1)[0].split('?', 1)[0])
+
+def merge_gsc_row(p_map, keys, item):
+    """Add one GSC page row to p_map under keys, merging rows of the same article.
+    Clicks add up (a click lands on one URL). Impressions and position come from the
+    article's main row: a jump link is shown inside the article's own result, so adding
+    its impressions would count the same search result twice."""
+    cur = p_map.get(keys[0])
+    if cur is None:
+        merged = dict(item)
+    else:
+        merged = dict(cur)
+        merged["clicks"] = cur.get("clicks", 0) + item.get("clicks", 0)
+        if item.get("impressions", 0) > cur.get("impressions", 0):
+            merged["impressions"] = item["impressions"]
+            merged["position"] = item["position"]
+        if "ctr" in merged:
+            merged["ctr"] = round(merged["clicks"] / merged["impressions"] * 100, 2) if merged["impressions"] else 0.0
+    for k in keys:
+        p_map[k] = merged
+
 def fetch_wp_page(page):
     url = f"{WP_URL}?per_page=100&page={page}&status=publish&_fields=id,date,link,title,slug"
     for attempt in range(1, 4):
@@ -147,9 +171,8 @@ def fetch_gsc_data(service):
 
     gsc_page_map = {}
     for r in p_rows:
-        raw_url = r["keys"][0]
-        norm_url = normalize_url(raw_url)
-        slug = extract_slug(raw_url)
+        norm_url = gsc_article_url(r["keys"][0])
+        slug = extract_slug(norm_url)
         item = {
             "page": norm_url,
             "clicks": int(r.get("clicks", 0)),
@@ -157,9 +180,7 @@ def fetch_gsc_data(service):
             "ctr": round(r.get("ctr", 0) * 100, 2),
             "position": round(r.get("position", 0), 1)
         }
-        gsc_page_map[norm_url] = item
-        gsc_page_map[norm_url.rstrip('/')] = item
-        gsc_page_map[slug] = item
+        merge_gsc_row(gsc_page_map, (norm_url, norm_url.rstrip('/'), slug), item)
 
     # 2. Page + Query metrics (paginated to fetch all 16,800+ rows)
     pq_rows = []
@@ -191,9 +212,8 @@ def fetch_gsc_data(service):
 
     queries_by_page = {}
     for r in pq_rows:
-        raw_url = r["keys"][0]
-        norm_url = normalize_url(raw_url)
-        slug = extract_slug(raw_url)
+        norm_url = gsc_article_url(r["keys"][0])
+        slug = extract_slug(norm_url)
         q_item = {
             "query": r["keys"][1],
             "clicks": int(r.get("clicks", 0)),
@@ -201,13 +221,14 @@ def fetch_gsc_data(service):
             "ctr": round(r.get("ctr", 0) * 100, 2),
             "position": round(r.get("position", 0), 1)
         }
-        for key in (norm_url, norm_url.rstrip('/'), slug):
-            if key not in queries_by_page:
-                queries_by_page[key] = []
-            queries_by_page[key].append(q_item)
+        q_map = queries_by_page.setdefault(norm_url, {})
+        merge_gsc_row(q_map, (q_item["query"],), q_item)
+        queries_by_page[norm_url.rstrip('/')] = q_map
+        queries_by_page[slug] = q_map
 
-    for k in queries_by_page:
-        queries_by_page[k].sort(key=lambda x: (x['clicks'], x['impressions']), reverse=True)
+    for k in list(queries_by_page):
+        if isinstance(queries_by_page[k], dict):
+            queries_by_page[k] = sorted(queries_by_page[k].values(), key=lambda x: (x['clicks'], x['impressions']), reverse=True)
 
     # 3. Page + Date metrics (to extract exact First Indexed Date per page)
     pd_rows = []
@@ -241,8 +262,8 @@ def fetch_gsc_data(service):
         date_str = r["keys"][1]
         impressions = int(r.get("impressions", 0))
         if impressions > 0:
-            norm_url = normalize_url(raw_url)
-            slug = extract_slug(raw_url)
+            norm_url = gsc_article_url(raw_url)
+            slug = extract_slug(norm_url)
             for key in (norm_url, norm_url.rstrip('/'), slug):
                 if key not in first_indexed_map or date_str < first_indexed_map[key]:
                     first_indexed_map[key] = date_str
@@ -266,6 +287,15 @@ def fetch_gsc_data(service):
     }
     dt_res = service.searchanalytics().query(siteUrl=SITE_URL, body=dt_req).execute()
     raw_daily_rows = dt_res.get("rows", [])
+    # Impressions without '#' jump-link URLs, which repeat the article's own impression;
+    # clicks stay from the full query. Same rule as the per-article numbers.
+    dt_req_nofrag = json.loads(json.dumps(dt_req))
+    dt_req_nofrag["dimensionFilterGroups"][0]["filters"].append(
+        {"dimension": "page", "operator": "excludingRegex", "expression": "#"})
+    nofrag_imp = {r["keys"][0]: r.get("impressions", 0) for r in
+                  service.searchanalytics().query(siteUrl=SITE_URL, body=dt_req_nofrag).execute().get("rows", [])}
+    for r in raw_daily_rows:
+        r["impressions"] = nofrag_imp.get(r["keys"][0], 0)
     # 5. Devices
     dev_req = {
         "startDate": START_DATE,
@@ -330,16 +360,14 @@ def fetch_gsc_data(service):
         res = service.searchanalytics().query(siteUrl=SITE_URL, body=req).execute()
         p_map = {}
         for r in res.get("rows", []):
-            raw_url = r["keys"][0]
-            norm_url = normalize_url(raw_url)
-            slug = extract_slug(raw_url)
+            norm_url = gsc_article_url(r["keys"][0])
+            slug = extract_slug(norm_url)
             item = {
                 "clicks": int(r.get("clicks", 0)),
                 "impressions": int(r.get("impressions", 0)),
                 "position": round(r.get("position", 0), 1)
             }
-            for k in (norm_url, norm_url.rstrip('/'), slug):
-                p_map[k] = item
+            merge_gsc_row(p_map, (norm_url, norm_url.rstrip('/'), slug), item)
         return p_map
 
     print("📊 Querying GSC 3-week rank progress data...")
@@ -517,69 +545,13 @@ def main():
         seen_urls.add(link.rstrip('/'))
         seen_urls.add(slug)
 
-    for url_key, gsc in gsc_page_map.items():
-        if url_key in seen_urls or not url_key.startswith("https://"):
-            continue
-        norm_url = normalize_url(url_key)
-        slug = extract_slug(norm_url)
-        if slug in seen_urls or norm_url in seen_urls:
-            continue
-
-        q_list = queries_by_page.get(norm_url) or []
-        unique_q = []
-        seen_q = set()
-        for q in q_list:
-            if q["query"] not in seen_q:
-                seen_q.add(q["query"])
-                unique_q.append(q)
-
-        title_from_slug = slug.replace("-", " ").title()
-        health, health_color, health_icon = get_health_tier(gsc["position"], gsc["impressions"])
-
-        idx_raw = first_indexed_map.get(norm_url) or first_indexed_map.get(slug)
-        first_indexed_date = "Earlier"
-        if idx_raw:
-            try:
-                first_indexed_date = datetime.strptime(idx_raw, "%Y-%m-%d").strftime("%b %d, %Y")
-            except Exception:
-                first_indexed_date = idx_raw
-
-        w1_gsc = w1_page_map.get(norm_url) or w1_page_map.get(slug) or {"position": 0.0, "impressions": 0}
-        w2_gsc = w2_page_map.get(norm_url) or w2_page_map.get(slug) or {"position": 0.0, "impressions": 0}
-        w3_gsc = w3_page_map.get(norm_url) or w3_page_map.get(slug) or {"position": 0.0, "impressions": 0}
-
-        blog_obj = {
-            "wp_id": None,
-            "title": title_from_slug,
-            "link": norm_url,
-            "slug": slug,
-            "published_date": "Earlier",
-            "raw_date": "2025-01-01T00:00:00",
-            "first_indexed_date": first_indexed_date,
-            "indexing_lag_days": None,
-            "is_new_strategy": False,
-            "strategy_label": "📜 Pre-July 16",
-            "strategy_badge": "legacy-strategy",
-            "clicks": gsc["clicks"],
-            "impressions": gsc["impressions"],
-            "ctr": gsc["ctr"],
-            "position": gsc["position"],
-            "weekly_rank": {
-                "w1_pos": w1_gsc["position"],
-                "w1_imp": w1_gsc["impressions"],
-                "w2_pos": w2_gsc["position"],
-                "w2_imp": w2_gsc["impressions"],
-                "w3_pos": w3_gsc["position"],
-                "w3_imp": w3_gsc["impressions"],
-            },
-            "health": health,
-            "health_color": health_color,
-            "health_icon": health_icon,
-            "wp_index": 9999,
-            "top_queries": unique_q[:10]
-        }
-        processed_blogs.append(blog_obj)
-        seen_urls.add(norm_url)
+    # Only published WordPress posts count as blogs. GSC URLs that match no published post
+    # (the blog home, static pages, unpublished or renamed posts) are left out of the counts;
+    # jump links and ?utm copies were already merged into their article above.
+    unmatched = sorted({v["page"] for k, v in gsc_page_map.items()
+                        if k.startswith("https://") and v["page"] not in seen_urls and v["page"].rstrip('/') not in seen_urls
+                        and extract_slug(v["page"]) not in seen_urls})
+    print(f"   {len(unmatched)} GSC URLs match no published post and are not counted, e.g. {unmatched[:5]}")
 
     # Filter Strategy Groups
     post_july16_blogs = sorted([b for b in processed_blogs if b["is_new_strategy"]], key=lambda x: x["raw_date"], reverse=True)
