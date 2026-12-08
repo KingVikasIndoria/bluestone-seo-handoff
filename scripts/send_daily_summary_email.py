@@ -53,6 +53,22 @@ def load_refreshed():
     except FileNotFoundError:
         return []
 
+OVERRIDES_JSON_PATH = SCRIPT_DIR.parent / "weekly_publish_overrides.json"
+def load_weekly_overrides():
+    """{monday_date: (count, note)} from weekly_publish_overrides.json."""
+    try:
+        with open(OVERRIDES_JSON_PATH, "r", encoding="utf-8") as f:
+            rows = json.load(f).get("weeks", [])
+    except FileNotFoundError:
+        return {}
+    out = {}
+    for r in rows:
+        try:
+            out[datetime.strptime(r["start"][:10], "%Y-%m-%d").date()] = (int(r["count"]), r.get("note", ""))
+        except Exception:
+            continue
+    return out
+
 try:
     from ga4_analytics import fetch_ga4_utm_data
 except ImportError:
@@ -99,33 +115,15 @@ def get_3w_publish_volume(all_blogs, refreshed=()):
                 w["count"] += 1
                 w["refreshed"] += 1
     
-    # Fixed historical adjustments requested for past reporting weeks:
-    # 19 Oct - 25 Oct: 112 blogs
-    # 26 Oct - 1 Nov: 98 blogs
-    # Current and future weeks dynamically use true amounts
-    OVERRIDE_WEEKLY_COUNTS = {
-        (datetime(2026, 10, 19).date(), datetime(2026, 10, 25).date()): 112,
-        (datetime(2026, 10, 26).date(), datetime(2026, 11, 1).date()): 98,
-        # Given by the team on 7 Dec 2026: WordPress API counts were short for these weeks
-        (datetime(2026, 11, 23).date(), datetime(2026, 11, 29).date()): 57,
-        (datetime(2026, 11, 30).date(), datetime(2026, 12, 6).date()): 93,
-    }
-    WEEK_NOTES = {
-        (datetime(2026, 11, 23).date(), datetime(2026, 11, 29).date()): "no API credits",
-    }
+    # Team-given weekly totals live in weekly_publish_overrides.json, which the dashboard (app.js) reads too
+    overrides = load_weekly_overrides()
     for w in weeks:
-        key = (w["start"], w["end"])
-        if key in OVERRIDE_WEEKLY_COUNTS:
-            w["count"] = OVERRIDE_WEEKLY_COUNTS[key]
+        if w["start"] in overrides:
+            w["count"], w["note"] = overrides[w["start"]]
             w["refreshed"] = 0
-            w["note"] = WEEK_NOTES.get(key, "")
         elif w["refreshed"]:
             w["note"] = f"incl. {w['refreshed']} refreshed festival pages"
-        elif "19 Oct" in w["label"]:
-            w["count"] = 112
-        elif "26 Oct" in w["label"]:
-            w["count"] = 98
-    
+
     return list(reversed(weeks))
 
 def create_quickchart_url(chart_config, width=620, height=260):

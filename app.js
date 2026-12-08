@@ -182,12 +182,35 @@ function renderKpiCards() {
   if (document.getElementById("kpiIndexingSub")) document.getElementById("kpiIndexingSub").innerText = `${indexedCount} / ${allBlogs.length} total blogs active`;
 }
 
-function renderWeeklyPublishTable() {
+// Same weekly rules as the daily email (scripts/send_daily_summary_email.py):
+// refreshed festival pages count in the week of their refresh date, and team-given
+// totals in weekly_publish_overrides.json replace the WordPress count for that week.
+let weeklyExtras = null;
+async function loadWeeklyExtras() {
+  if (weeklyExtras) return weeklyExtras;
+  const get = async (url) => {
+    try {
+      const r = await fetch(url + "?t=" + Date.now());
+      return r.ok ? await r.json() : {};
+    } catch (e) { return {}; }
+  };
+  const [ref, ovr] = await Promise.all([get("refreshed_blogs.json"), get("weekly_publish_overrides.json")]);
+  weeklyExtras = { refreshed: (ref && ref.refreshed) || [], overrides: (ovr && ovr.weeks) || [] };
+  return weeklyExtras;
+}
+
+function parseDay(s) {
+  const p = String(s).split("T")[0].split("-");
+  return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]), 12, 0, 0);
+}
+
+async function renderWeeklyPublishTable() {
   if (!appData) return;
   const tbody = document.getElementById("weeklyPublishTableBody");
   if (!tbody) return;
 
   const allBlogs = appData.all_blogs || [];
+  const extras = await loadWeeklyExtras();
   const now = new Date();
   
   // Calculate start of current week (Monday)
@@ -205,15 +228,16 @@ function renderWeeklyPublishTable() {
       end: wEnd,
       label: `${wStart.getDate()} ${getMonthName(wStart.getMonth())} - ${wEnd.getDate()} ${getMonthName(wEnd.getMonth())}`,
       isCurrent: i === 3,
-      count: 0
+      count: 0,
+      refreshed: 0,
+      note: ""
     });
   }
 
   // Count publications per week bucket
   allBlogs.forEach(b => {
     if (b.raw_date) {
-      const parts = b.raw_date.split("T")[0].split("-");
-      const dt = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), 12, 0, 0);
+      const dt = parseDay(b.raw_date);
       if (!isNaN(dt.getTime())) {
         weeks.forEach(w => {
           if (dt >= w.start && dt <= w.end) {
@@ -221,6 +245,27 @@ function renderWeeklyPublishTable() {
           }
         });
       }
+    }
+  });
+
+  // Refreshed festival keeper pages count as blogs in the week of their refresh date
+  extras.refreshed.forEach(r => {
+    if (!r.date) return;
+    const dt = parseDay(r.date);
+    weeks.forEach(w => {
+      if (dt >= w.start && dt <= w.end) { w.count++; w.refreshed++; }
+    });
+  });
+
+  // Team-given weekly totals replace the count for that week
+  weeks.forEach(w => {
+    const o = extras.overrides.find(x => x.start && parseDay(x.start).toDateString() === w.start.toDateString());
+    if (o) {
+      w.count = parseInt(o.count) || 0;
+      w.refreshed = 0;
+      w.note = o.note || "";
+    } else if (w.refreshed) {
+      w.note = `incl. ${w.refreshed} refreshed`;
     }
   });
 
@@ -232,11 +277,12 @@ function renderWeeklyPublishTable() {
     const shortLabel = sameMonth 
       ? `${w.start.getDate()} - ${w.end.getDate()} ${getMonthName(w.start.getMonth())}`
       : `${w.start.getDate()} ${getMonthName(w.start.getMonth())} - ${w.end.getDate()} ${getMonthName(w.end.getMonth())}`;
+    const note = w.note ? `<span style="font-size:0.6rem; color:#64748b; font-weight:500; margin-left:3px;" title="${w.note}">(${w.note})</span>` : '';
 
     html += `
       <tr style="${w.isCurrent ? 'font-weight:600; background:rgba(79,70,229,0.04);' : ''}">
         <td style="padding:2px 4px; border-bottom:1px solid #f1f5f9; white-space:nowrap;">${shortLabel} ${badge}</td>
-        <td style="padding:2px 4px; text-align:right; border-bottom:1px solid #f1f5f9; font-weight:600;">${w.count}</td>
+        <td style="padding:2px 4px; text-align:right; border-bottom:1px solid #f1f5f9; font-weight:600; white-space:nowrap;">${note} ${w.count}</td>
       </tr>
     `;
   });

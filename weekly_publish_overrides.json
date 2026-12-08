@@ -1,0 +1,9 @@
+{
+ "_note": "Weekly blog totals given by the team where the WordPress API count is wrong. Read by both scripts/send_daily_summary_email.py and app.js (dashboard), so the email and the dashboard always show the same weekly numbers. A listed week replaces the API count and the refreshed-page count for that week. Weeks run Monday to Sunday; 'start' is the Monday.",
+ "weeks": [
+  {"start": "2026-10-19", "count": 112, "note": ""},
+  {"start": "2026-10-26", "count": 98, "note": ""},
+  {"start": "2026-11-23", "count": 57, "note": "no API credits", "source": "team, 7 Dec 2026"},
+  {"start": "2026-11-30", "count": 93, "note": "", "source": "team, 7 Dec 2026"}
+ ]
+}
