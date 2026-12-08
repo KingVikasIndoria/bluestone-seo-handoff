@@ -46,7 +46,7 @@ WP_AUTH = (os.environ["WP_USER"], os.environ["WP_APP_PASSWORD"])
 STRATEGY_PIVOT_DATE = datetime(2026, 7, 16)
 
 END_DATE = (datetime.now() - timedelta(days=2)).strftime("%Y-%m-%d")
-START_DATE_30D = (datetime.now() - timedelta(days=32)).strftime("%Y-%m-%d")
+START_DATE_30D = (datetime.now() - timedelta(days=31)).strftime("%Y-%m-%d")  # 30 days inclusive, ending END_DATE
 START_DATE_180D = (datetime.now() - timedelta(days=180)).strftime("%Y-%m-%d")
 START_DATE_365D = (datetime.now() - timedelta(days=365)).strftime("%Y-%m-%d")
 START_DATE = START_DATE_30D
@@ -293,7 +293,7 @@ def fetch_gsc_data(service):
         })
 
     # 6. Fixed Calendar Weeks (Monday to Sunday) for 3-week rank breakdown progress
-    now_dt = datetime.now()
+    now_dt = datetime.strptime(END_DATE, "%Y-%m-%d") + timedelta(days=1)  # rank weeks end on the last Sunday the GSC window covers
     curr_mon = datetime(now_dt.year, now_dt.month, now_dt.day) - timedelta(days=now_dt.weekday())
 
     w3_end = curr_mon - timedelta(days=1)       # Sunday of previous completed week
@@ -323,8 +323,9 @@ def fetch_gsc_data(service):
                     "expression": r"^https://blog\.bluestone\.com/"
                 }]
             }],
-            "rowLimit": 10000,
-            "dataState": "all"
+            "rowLimit": 10000
+            # Final data only: fresh ("all") data for the newest week lists roughly 1.7x as many
+            # pages as it does once Google finalises it, so the latest week looked like a big rank jump.
         }
         res = service.searchanalytics().query(siteUrl=SITE_URL, body=req).execute()
         p_map = {}
@@ -781,7 +782,7 @@ def main():
             "indexing_rate": f"{rate}%"
         })
 
-    now_dt = datetime.now()
+    now_dt = datetime.strptime(END_DATE, "%Y-%m-%d") + timedelta(days=1)  # rank weeks end on the last Sunday the GSC window covers
     curr_mon = datetime(now_dt.year, now_dt.month, now_dt.day) - timedelta(days=now_dt.weekday())
 
     w3_end_dt = curr_mon - timedelta(days=1)

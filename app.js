@@ -171,7 +171,9 @@ function renderKpiCards() {
   });
 
   const indexedCount = stratComp && stratComp.overall ? stratComp.overall.indexed_count : windowIndexedCount;
-  const avgCtr = ctrs.length ? (ctrs.reduce((a,b)=>a+b,0)/ctrs.length).toFixed(2) : "0.00";
+  // CTR as Google defines it: total clicks / total impressions (same as the daily email).
+  // A mean of per-article CTRs reads ~30x too high, because low-impression pages with a click dominate it.
+  const avgCtr = totalImpressions ? ((totalClicks / totalImpressions) * 100).toFixed(2) : "0.00";
   const avgPos = positions.length ? (positions.reduce((a,b)=>a+b,0)/positions.length).toFixed(1) : "0.0";
   const indexingRate = stratComp && stratComp.overall ? stratComp.overall.indexing_rate.toFixed(1) : (allBlogs.length ? ((indexedCount / allBlogs.length) * 100).toFixed(1) : "0.0");
 
