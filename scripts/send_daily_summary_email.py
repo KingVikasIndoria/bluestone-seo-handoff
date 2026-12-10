@@ -122,7 +122,7 @@ def get_3w_publish_volume(all_blogs, refreshed=()):
             w["count"], w["note"] = overrides[w["start"]]
             w["refreshed"] = 0
         elif w["refreshed"]:
-            w["note"] = f"incl. {w['refreshed']} refreshed festival pages"
+            w["note"] = f"incl. {w['refreshed']} refreshed pages"
 
     return list(reversed(weeks))
 
@@ -402,7 +402,7 @@ def generate_report():
     # Refreshed festival pages this week, grouped, for the card note and their own table
     cw = next((w for w in weeks_3w if w["is_current"]), None)
     refreshed_week = [r for r in refreshed_all if cw and cw["start"] <= datetime.strptime(r["date"][:10], "%Y-%m-%d").date() <= cw["end"]]
-    refreshed_card_note = (f'<div style="font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 2px;">incl. {refreshed_this_week} refreshed festival pages</div>'
+    refreshed_card_note = (f'<div style="font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 2px;">incl. {refreshed_this_week} refreshed pages</div>'
                            if refreshed_this_week else "")
     groups = {}
     for r in refreshed_week:
@@ -420,12 +420,12 @@ def generate_report():
         """
     refreshed_section = "" if not refreshed_week else f"""
           <!-- Festival pages refreshed this week -->
-          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🔁 Festival Pages Refreshed This Week ({len(refreshed_week)})</h2>
-          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Pages that already rank, rewritten and expanded for the 2027 season (new sections, verified dates, duplicates merged in). Each counts as a blog written this week.</div>
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🔁 Pages Refreshed This Week ({len(refreshed_week)})</h2>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Pages that already rank, rewritten and expanded (new sections for the keywords they rank for, verified dates and facts, duplicates merged in). Each counts as a blog written this week.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
             <thead>
               <tr style="background: #f8fafc;">
-                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Festival</th>
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Group</th>
                 <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Pages</th>
                 <th style="padding: 8px 10px; text-align: right; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Count</th>
               </tr>
@@ -631,7 +631,7 @@ def generate_report():
 
           <!-- 3-Week Publish Volume -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">📅 Publish Volume (Last 3 Weeks)</h2>
-          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date, plus festival pages refreshed that week.</div>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date, plus pages refreshed that week.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -716,7 +716,7 @@ def generate_report():
               </tr>
               <tr>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Weekly target</td>
-                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, plus festival pages refreshed and expanded this week, against a target of {weekly_target}.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, plus pages refreshed and expanded this week, against a target of {weekly_target}.</td>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{week_period}</td>
               </tr>
               <tr>
@@ -776,7 +776,7 @@ Live Dashboard: https://kingvikasindoria.github.io/bluestone-seo-handoff/
 Key Metrics:
 - Blog Clicks (30d): {overall_clicks:,} ({overall_ctr}% CTR) • {new_strat.get('total_clicks', 0):,} Strategy
 - Blog Impressions (30d): {overall_imp:,} (Avg Pos: {overall_pos}) • {new_strat.get('total_impressions', 0):,} Strategy
-- This Week's Target: {published_this_week} / {weekly_target} Blogs ({target_pct}% of Target, {remaining_blogs} remaining){f" - incl. {refreshed_this_week} refreshed festival pages" if refreshed_this_week else ""}
+- This Week's Target: {published_this_week} / {weekly_target} Blogs ({target_pct}% of Target, {remaining_blogs} remaining){f" - incl. {refreshed_this_week} refreshed pages" if refreshed_this_week else ""}
 - Strategy Indexing Progress: {strat_rate}% ({new_strat.get('indexed_count', 0)}/{new_strat.get('count', 0)})
 
 GA4 Blog -> Store ({ga4_period}):
@@ -785,7 +785,7 @@ GA4 Blog -> Store ({ga4_period}):
 - Store Engagement Rate: {ga4_summary.get('avg_engagement_rate', '0%')}
 - Key Events: {ga4_summary.get('assisted_add_to_carts', 0)} (product page views + visit starts - not sales)
 
-""" + (f"Festival Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6):
+""" + (f"Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6):
 """ + "\n".join([f"- {b.get('title')} ({b.get('published_date', '')})" for b in recent_published]) + f"""
 
 Metric Definitions & Timeline:
@@ -794,7 +794,7 @@ Metric Definitions & Timeline:
 - CTR: Clicks ÷ impressions, across all blog articles. [{gsc_period}]
 - Avg position / rank: Average Google ranking of each article, averaged across articles. 1 is the top result; lower is better. [{gsc_period}]
 - Strategy vs legacy: Strategy = posts published on or after {pivot_label}; legacy = posts published before it. [By publish date]
-- Weekly target: Blog posts published on WordPress this week, plus festival pages refreshed and expanded this week, against a target of {weekly_target}. [{week_period}]
+- Weekly target: Blog posts published on WordPress this week, plus pages refreshed and expanded this week, against a target of {weekly_target}. [{week_period}]
 - Indexed / indexing rate: A post counts as indexed once it has appeared in Google results at least once. The count never goes down. Rate = indexed ÷ published. [Since {pivot_label}, as of today]
 - Blog → store visits: Visits to bluestone.com that came from the blog (GA4 sessions with a blog.bluestone.com referrer or a blog source). [{ga4_period}]
 - Store visitors: Unique people behind those visits. [{ga4_period}]
