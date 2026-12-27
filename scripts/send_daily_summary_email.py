@@ -808,14 +808,14 @@ Charts Included:
 2. Monthly Organic Impressions (Last 6 Months)
 """
 
-    # Weekly AI Overview block (Mondays), from the Semrush snapshot in ai_overviews.json
+    # AI Overview block, from the Semrush snapshot in ai_overviews.json
     aio_html, aio_text = "", ""
     try:
         with open(SCRIPT_DIR.parent / "ai_overviews.json", "r", encoding="utf-8") as f:
             aio = json.load(f)
     except FileNotFoundError:
         aio = None
-    if aio and aio.get("keywords") and datetime.now().weekday() == 0:
+    if aio and aio.get("keywords"):
         seen, kws = set(), []
         for k in aio["keywords"]:
             if k["keyword"] not in seen:
@@ -829,20 +829,31 @@ Charts Included:
         as_of = datetime.strptime(aio.get("as_of", "")[:10], "%Y-%m-%d").strftime("%-d %b %Y") if aio.get("as_of") else ""
         def _slug(u):
             return u.rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
-        rows = "".join(
-            f"<tr><td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px;'><a href='{u}' style='color:#1e293b; text-decoration:none; font-weight:600;' target='_blank'>{_slug(u)}</a>"
-            f"<div style='font-size:11px; color:#64748b;'>e.g. “{d['top']}”</div></td>"
-            f"<td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px; text-align:right;'>{d['n']}</td>"
-            f"<td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px; text-align:right; font-weight:700; color:#4f46e5;'>{d['vol']:,}</td></tr>"
-            for u, d in top_pages)
+        def _short(u):
+            t = _slug(u)
+            return t if len(t) <= 38 else t[:36].rstrip() + "…"
+        aio_chart_url = create_quickchart_url({
+            "type": "horizontalBar",
+            "data": {
+                "labels": [_short(u) for u, _ in top_pages],
+                "datasets": [{"label": "Monthly searches on cited keywords", "data": [d["vol"] for _, d in top_pages],
+                              "backgroundColor": "#4f46e5", "borderRadius": 4}]
+            },
+            "options": {
+                "legend": {"display": False},
+                "scales": {"xAxes": [{"ticks": {"beginAtZero": True, "fontColor": "#64748b"}, "gridLines": {"color": "#f1f5f9"}}],
+                           "yAxes": [{"ticks": {"fontColor": "#1e293b", "fontSize": 11}, "gridLines": {"display": False}}]},
+                "plugins": {"datalabels": {"display": True, "anchor": "end", "align": "end", "color": "#1e293b", "font": {"size": 10, "weight": "bold"}}}
+            }
+        }, width=620, height=320)
         aio_html = f"""<!-- Weekly AI Overviews -->
-          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Citing the Blog (Weekly)</h2>
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Citing the Blog</h2>
           <div style="font-size: 12px; color: #64748b; margin: -4px 0 8px 0;">Keywords where Google's AI Overview links to blog.bluestone.com. Semrush, Google India, top {len(kws)} keywords by search volume, as of {as_of}.</div>
           <div style="font-size: 13px; color: #0f172a; margin-bottom: 10px;"><strong>{len(kws)}</strong> keywords cited • <strong>{len(pages)}</strong> blog pages • <strong>{total_vol:,}</strong> combined monthly searches</div>
-          <table style="width:100%; border-collapse:collapse; border:1px solid #e2e8f0; margin-bottom:26px;">
-            <thead><tr style="background:#f8fafc;"><th style="padding:9px 12px; text-align:left; font-size:11px; color:#64748b; text-transform:uppercase;">Blog page</th><th style="padding:9px 12px; text-align:right; font-size:11px; color:#64748b; text-transform:uppercase;">Keywords cited</th><th style="padding:9px 12px; text-align:right; font-size:11px; color:#64748b; text-transform:uppercase;">Monthly searches</th></tr></thead>
-            <tbody>{rows}</tbody>
-          </table>
+          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 26px;">
+            <img src="{aio_chart_url}" alt="Monthly searches on AI Overview keywords citing each blog page" style="width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto;" />
+            <div style="font-size: 11px; color: #64748b; margin-top: 6px;">Top 8 blog pages by monthly searches on the keywords where Google's AI Overview cites them.</div>
+          </div>
 
           """
         html_content = html_content.replace("<!-- Strategy Pivot Table -->", aio_html + "<!-- Strategy Pivot Table -->", 1)
