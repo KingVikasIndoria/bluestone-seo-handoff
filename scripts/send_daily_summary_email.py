@@ -18,6 +18,7 @@ Supported delivery providers:
 """
 
 import os
+import re
 import sys
 import json
 import smtplib
@@ -278,7 +279,7 @@ def generate_report():
     published_this_week = next((w["count"] for w in weeks_3w if w["is_current"]), 0)
     refreshed_this_week = next((w["refreshed"] for w in weeks_3w if w["is_current"]), 0)
     # Weekly publishing target by the Monday it takes effect; the latest one applies until changed
-    WEEKLY_TARGETS = [(datetime(2000, 1, 3).date(), 100), (datetime(2026, 12, 7).date(), 150)]
+    WEEKLY_TARGETS = [(datetime(2000, 1, 3).date(), 100), (datetime(2026, 12, 7).date(), 150), (datetime(2026, 12, 28).date(), 120)]
     _cw = next((w for w in weeks_3w if w["is_current"]), None)
     _cw_start = _cw["start"] if _cw else datetime.now().date()
     weekly_target = [t for d, t in WEEKLY_TARGETS if d <= _cw_start][-1]
@@ -807,6 +808,55 @@ Charts Included:
 2. Monthly Organic Impressions (Last 6 Months)
 """
 
+    # Weekly AI Overview block (Mondays), from the Semrush snapshot in ai_overviews.json
+    aio_html, aio_text = "", ""
+    try:
+        with open(SCRIPT_DIR.parent / "ai_overviews.json", "r", encoding="utf-8") as f:
+            aio = json.load(f)
+    except FileNotFoundError:
+        aio = None
+    if aio and aio.get("keywords") and datetime.now().weekday() == 0:
+        seen, kws = set(), []
+        for k in aio["keywords"]:
+            if k["keyword"] not in seen:
+                seen.add(k["keyword"]); kws.append(k)
+        pages = {}
+        for k in kws:
+            pg = pages.setdefault(k["url"], {"n": 0, "vol": 0, "top": k["keyword"]})
+            pg["n"] += 1; pg["vol"] += k["volume"]
+        top_pages = sorted(pages.items(), key=lambda x: x[1]["vol"], reverse=True)[:8]
+        total_vol = sum(k["volume"] for k in kws)
+        as_of = datetime.strptime(aio.get("as_of", "")[:10], "%Y-%m-%d").strftime("%-d %b %Y") if aio.get("as_of") else ""
+        def _slug(u):
+            return u.rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
+        rows = "".join(
+            f"<tr><td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px;'><a href='{u}' style='color:#1e293b; text-decoration:none; font-weight:600;' target='_blank'>{_slug(u)}</a>"
+            f"<div style='font-size:11px; color:#64748b;'>e.g. “{d['top']}”</div></td>"
+            f"<td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px; text-align:right;'>{d['n']}</td>"
+            f"<td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px; text-align:right; font-weight:700; color:#4f46e5;'>{d['vol']:,}</td></tr>"
+            for u, d in top_pages)
+        aio_html = f"""<!-- Weekly AI Overviews -->
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Citing the Blog (Weekly)</h2>
+          <div style="font-size: 12px; color: #64748b; margin: -4px 0 8px 0;">Keywords where Google's AI Overview links to blog.bluestone.com. Semrush, Google India, top {len(kws)} keywords by search volume, as of {as_of}.</div>
+          <div style="font-size: 13px; color: #0f172a; margin-bottom: 10px;"><strong>{len(kws)}</strong> keywords cited • <strong>{len(pages)}</strong> blog pages • <strong>{total_vol:,}</strong> combined monthly searches</div>
+          <table style="width:100%; border-collapse:collapse; border:1px solid #e2e8f0; margin-bottom:26px;">
+            <thead><tr style="background:#f8fafc;"><th style="padding:9px 12px; text-align:left; font-size:11px; color:#64748b; text-transform:uppercase;">Blog page</th><th style="padding:9px 12px; text-align:right; font-size:11px; color:#64748b; text-transform:uppercase;">Keywords cited</th><th style="padding:9px 12px; text-align:right; font-size:11px; color:#64748b; text-transform:uppercase;">Monthly searches</th></tr></thead>
+            <tbody>{rows}</tbody>
+          </table>
+
+          """
+        html_content = html_content.replace("<!-- Strategy Pivot Table -->", aio_html + "<!-- Strategy Pivot Table -->", 1)
+        aio_text = f"Google AI Overviews citing the blog (Semrush, Google India, as of {as_of}): {len(kws)} keywords, {len(pages)} pages, {total_vol:,} monthly searches\n" + "\n".join(f"- {_slug(u)}: {d['n']} keywords, {d['vol']:,} searches" for u, d in top_pages) + "\n\n"
+        plain_content = plain_content.replace("Latest Published Articles", aio_text + "Latest Published Articles", 1)
+
+    # Never mail the built-in sample figures as if they were live GA4 data
+    if ga4_data.get("status") != "Connected & Live":
+        html_content = re.sub(
+            r"<!-- Integrated GA4.*?(?=<!-- Weekly AI Overviews -->|<!-- Strategy Pivot Table -->)",
+            '<div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 14px 20px; margin-bottom: 26px; font-size: 12px; color: #9a3412;">'
+            '🛍️ <strong>Blog → BlueStone Store Landings:</strong> GA4 data could not be fetched today, so this section is left out.</div>\n\n          ',
+            html_content, flags=re.S)
+        plain_content = re.sub(r"GA4 Blog -> Store \(.*?\n\n", "GA4 Blog -> Store: GA4 data could not be fetched today.\n\n", plain_content, flags=re.S)
     subject = f"BlueStone SEO & GEO Daily Report 🔍 - {report_date}"
     return subject, html_content, plain_content
 
