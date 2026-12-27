@@ -345,6 +345,12 @@ def generate_report():
     recent_refreshed = [r for r in refreshed_all
                         if 0 <= (_today - datetime.strptime(r["date"][:10], "%Y-%m-%d").date()).days <= 6]
     recent_refreshed.sort(key=lambda r: r["date"], reverse=True)
+    # The table shows 6 rows in all: refreshed and published pages together, newest first
+    _merged = [("r", r["date"][:10], r) for r in recent_refreshed] + [("p", b.get("raw_date", "")[:10], b) for b in recent_published]
+    _merged.sort(key=lambda x: x[1], reverse=True)
+    _merged = _merged[:6]
+    recent_refreshed = [x[2] for x in _merged if x[0] == "r"]
+    recent_published = [x[2] for x in _merged if x[0] == "p"]
     for r in recent_refreshed:
         r_date = datetime.strptime(r["date"][:10], "%Y-%m-%d").strftime("%b %d, %Y")
         recent_published_rows += f"""
@@ -358,7 +364,6 @@ def generate_report():
           </td>
         </tr>
         """
-    refreshed_heading_extra = f" + {len(recent_refreshed)} Refreshed" if recent_refreshed else ""
     for b in recent_published:
         title = b.get("title", "")
         link = b.get("link", "#")
@@ -666,7 +671,7 @@ def generate_report():
 
 {refreshed_section}
           <!-- Latest 6 Published Articles -->
-          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Latest Published Articles (Newest 6{refreshed_heading_extra})</h2>
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Latest Published Articles (Newest 6)</h2>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
             <thead>
               <tr style="background: #f8fafc;">
@@ -805,7 +810,7 @@ GA4 Blog -> Store ({ga4_period}):
 - Store Engagement Rate: {ga4_summary.get('avg_engagement_rate', '0%')}
 - Key Events: {ga4_summary.get('assisted_add_to_carts', 0)} (product page views + visit starts - not sales)
 
-""" + (f"Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6""" + (f" + {len(recent_refreshed)} Refreshed" if recent_refreshed else "") + """):
+""" + (f"Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6):
 """ + "\n".join([f"- [Refreshed] {r.get('title')} ({r.get('date', '')[:10]})" for r in recent_refreshed] + [f"- {b.get('title')} ({b.get('published_date', '')})" for b in recent_published]) + f"""
 
 Metric Definitions & Timeline:
