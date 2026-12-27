@@ -340,6 +340,25 @@ def generate_report():
     recent_published = blogs_with_date[:6]
 
     recent_published_rows = ""
+    # Pages refreshed in the last 7 days go on top of the table with a "Refreshed" badge
+    _today = datetime.now().date()
+    recent_refreshed = [r for r in refreshed_all
+                        if 0 <= (_today - datetime.strptime(r["date"][:10], "%Y-%m-%d").date()).days <= 6]
+    recent_refreshed.sort(key=lambda r: r["date"], reverse=True)
+    for r in recent_refreshed:
+        r_date = datetime.strptime(r["date"][:10], "%Y-%m-%d").strftime("%b %d, %Y")
+        recent_published_rows += f"""
+        <tr>
+          <td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:13px;'>
+            <a href='{r.get("link", "#")}' style='color:#1e293b; text-decoration:none; font-weight:600;' target='_blank'>{r.get("title", "")}</a>
+          </td>
+          <td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:12px; color:#64748b; white-space:nowrap;'>{r_date}</td>
+          <td style='padding:9px 12px; border-bottom:1px solid #e2e8f0; font-size:11px; text-align:right;'>
+            <span style='background:#fff7ed; color:#c2410c; padding:2px 7px; border-radius:4px; font-weight:600; white-space:nowrap;'>Refreshed</span>
+          </td>
+        </tr>
+        """
+    refreshed_heading_extra = f" + {len(recent_refreshed)} Refreshed" if recent_refreshed else ""
     for b in recent_published:
         title = b.get("title", "")
         link = b.get("link", "#")
@@ -647,12 +666,12 @@ def generate_report():
 
 {refreshed_section}
           <!-- Latest 6 Published Articles -->
-          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Latest Published Articles (Newest 6)</h2>
+          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">✍️ Latest Published Articles (Newest 6{refreshed_heading_extra})</h2>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
             <thead>
               <tr style="background: #f8fafc;">
                 <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Article Title</th>
-                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Published Date</th>
+                <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Date</th>
                 <th style="padding: 8px 10px; text-align: right; font-size: 11px; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #cbd5e1;">Status</th>
               </tr>
             </thead>
@@ -786,8 +805,8 @@ GA4 Blog -> Store ({ga4_period}):
 - Store Engagement Rate: {ga4_summary.get('avg_engagement_rate', '0%')}
 - Key Events: {ga4_summary.get('assisted_add_to_carts', 0)} (product page views + visit starts - not sales)
 
-""" + (f"Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6):
-""" + "\n".join([f"- {b.get('title')} ({b.get('published_date', '')})" for b in recent_published]) + f"""
+""" + (f"Pages Refreshed This Week ({len(refreshed_week)}, counted above):\n" + "\n".join(f"- {g}: {len(rows)}" for g, rows in groups.items()) + "\n\n" if refreshed_week else "") + """Latest Published Articles (Newest 6""" + (f" + {len(recent_refreshed)} Refreshed" if recent_refreshed else "") + """):
+""" + "\n".join([f"- [Refreshed] {r.get('title')} ({r.get('date', '')[:10]})" for r in recent_refreshed] + [f"- {b.get('title')} ({b.get('published_date', '')})" for b in recent_published]) + f"""
 
 Metric Definitions & Timeline:
 - Clicks: Times someone clicked a blog.bluestone.com article in Google Search results (Google Search Console). [{gsc_period}]
