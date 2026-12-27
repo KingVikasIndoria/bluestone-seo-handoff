@@ -1,271 +1,67 @@
 {
- "_note": "Weekly snapshot of keywords where Google's AI Overview cites blog.bluestone.com (Semrush, Google India, SERP feature 52, top 50 by search volume). Refresh each week; the Monday email shows it.",
- "as_of": "2026-12-27",
- "source": "Semrush Organic Research, database in",
- "keywords": [
+ "_note": "Monthly AI Overview history for blog.bluestone.com from Semrush (Google India, Domain Overview rank history). cited = AI Overview positions the blog holds (times an AI Overview links to it); aio_keywords = keywords the blog ranks for where Google shows an AI Overview. Add each new month as Semrush publishes it.",
+ "as_of": "2026-12-28",
+ "source": "Semrush Domain Overview, database in",
+ "monthly": [
   {
-   "keyword": "birthday wishes for sir",
-   "position": 1,
-   "volume": 18100,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
+   "month": "2025-12",
+   "cited": 625,
+   "aio_keywords": 3721
   },
   {
-   "keyword": "happy birthday sir wishes",
-   "position": 1,
-   "volume": 14800,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
+   "month": "2026-01",
+   "cited": 783,
+   "aio_keywords": 4889
   },
   {
-   "keyword": "happy birthday sir",
-   "position": 1,
-   "volume": 9900,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
+   "month": "2026-02",
+   "cited": 615,
+   "aio_keywords": 5713
   },
   {
-   "keyword": "marriage dates in 2025 hindu panchang",
-   "position": 1,
-   "volume": 9900,
-   "url": "https://blog.bluestone.com/best-wedding-dates-in-2025-auspicious-hindu-panchang/"
+   "month": "2026-03",
+   "cited": 503,
+   "aio_keywords": 5696
   },
   {
-   "keyword": "chote bhai ko birthday wish in english",
-   "position": 1,
-   "volume": 8100,
-   "url": "https://blog.bluestone.com/happy-birthday-chote-bhai-wishes/"
+   "month": "2026-04",
+   "cited": 409,
+   "aio_keywords": 5171
   },
   {
-   "keyword": "elephant hair ring",
-   "position": 1,
-   "volume": 8100,
-   "url": "https://blog.bluestone.com/elephant-hair-rings-designs-benefits-traditions-finger-placement-guide/"
+   "month": "2026-05",
+   "cited": 300,
+   "aio_keywords": 5682
   },
   {
-   "keyword": "bete ke liye birthday wishes in english",
-   "position": 1,
-   "volume": 5400,
-   "url": "https://blog.bluestone.com/bete-ke-liye-birthday-wishes-in-english-2026/"
+   "month": "2026-06",
+   "cited": 377,
+   "aio_keywords": 5908
   },
   {
-   "keyword": "sorry for late wishes",
-   "position": 1,
-   "volume": 5400,
-   "url": "https://blog.bluestone.com/sorry-for-late-wishes-2026/"
+   "month": "2026-07",
+   "cited": 363,
+   "aio_keywords": 5443
   },
   {
-   "keyword": "valentines hubby quotes",
-   "position": 1,
-   "volume": 5400,
-   "url": "https://blog.bluestone.com/romantic-valentines-day-wishes-quotes-celebrate-love-in-the-most-beautiful-way/"
+   "month": "2026-08",
+   "cited": 418,
+   "aio_keywords": 6617
   },
   {
-   "keyword": "happy engagement anniversary wishes to husband",
-   "position": 1,
-   "volume": 4400,
-   "url": "https://blog.bluestone.com/engagement-anniversary-quotes-for-husband-2026/"
+   "month": "2026-09",
+   "cited": 485,
+   "aio_keywords": 8131
   },
   {
-   "keyword": "happy anniversary to the beautiful couple",
-   "position": 1,
-   "volume": 4400,
-   "url": "https://blog.bluestone.com/anniversary-wishes-for-couple-heartfelt-sweet-beautiful-messages/"
+   "month": "2026-10",
+   "cited": 458,
+   "aio_keywords": 8045
   },
   {
-   "keyword": "advance happy birthday wishes for lover",
-   "position": 1,
-   "volume": 4400,
-   "url": "https://blog.bluestone.com/advance-happy-birthday-wishes-for-lover-2026/"
-  },
-  {
-   "keyword": "happy birthday sir message",
-   "position": 1,
-   "volume": 4400,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
-  },
-  {
-   "keyword": "tulasi habba 2026",
-   "position": 1,
-   "volume": 4400,
-   "url": "https://blog.bluestone.com/tulasi-habba-karnataka-pooja-vidhi-rituals/"
-  },
-  {
-   "keyword": "birthday wishes for best friend with emojis",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/birthday-wishes-for-best-friend-girl-with-emojis-2026/"
-  },
-  {
-   "keyword": "adv happy diwali",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/advance-happy-diwali-2026/"
-  },
-  {
-   "keyword": "happy birthday wishes sir",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
-  },
-  {
-   "keyword": "happy birthday cutie",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/happy-birthday-cutie/"
-  },
-  {
-   "keyword": "lagan in 2025",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/best-wedding-dates-in-2025-auspicious-hindu-panchang/"
-  },
-  {
-   "keyword": "kohinoor diamond price in rupees",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/kohinoor-diamond-history-value-where-it-is-now/"
-  },
-  {
-   "keyword": "ashtadhatu ring",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/panchdhatu-ashtadhatu-rings-benefits-designs-and-how-to-wear-them/"
-  },
-  {
-   "keyword": "happy birthday beta wishes in english",
-   "position": 1,
-   "volume": 3600,
-   "url": "https://blog.bluestone.com/bete-ke-liye-birthday-wishes-in-english-2026/"
-  },
-  {
-   "keyword": "happy dev diwali wishes in english",
-   "position": 1,
-   "volume": 2900,
-   "url": "https://blog.bluestone.com/happy-dev-diwali-wishes-in-english-2026/"
-  },
-  {
-   "keyword": "ganapati visarjan quote",
-   "position": 1,
-   "volume": 2900,
-   "url": "https://blog.bluestone.com/ganapati-visarjan-quote-2026/"
-  },
-  {
-   "keyword": "happy birthday sir wishes in english",
-   "position": 1,
-   "volume": 2900,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
-  },
-  {
-   "keyword": "chota bhai birthday wishes",
-   "position": 1,
-   "volume": 2900,
-   "url": "https://blog.bluestone.com/happy-birthday-chote-bhai-wishes/"
-  },
-  {
-   "keyword": "birthday wishes for sir in english",
-   "position": 1,
-   "volume": 2900,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
-  },
-  {
-   "keyword": "happy birthday chote",
-   "position": 1,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/happy-birthday-chote-bhai-wishes/"
-  },
-  {
-   "keyword": "ganesh invitation",
-   "position": 5,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/ganesh-invitation-message-2026/"
-  },
-  {
-   "keyword": "birthday wishes for chota bhai",
-   "position": 1,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/happy-birthday-chote-bhai-wishes/"
-  },
-  {
-   "keyword": "best earrings for men",
-   "position": 1,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/best-earrings-for-men/"
-  },
-  {
-   "keyword": "ganesh invitation message",
-   "position": 1,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/ganesh-invitation-message-2026/"
-  },
-  {
-   "keyword": "gudi padwa 2026 wishes in marathi",
-   "position": 1,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/happy-gudi-padwa-in-marathi-2027/"
-  },
-  {
-   "keyword": "shadi muhurat in 2025",
-   "position": 1,
-   "volume": 2400,
-   "url": "https://blog.bluestone.com/best-wedding-dates-in-2025-auspicious-hindu-panchang/"
-  },
-  {
-   "keyword": "birthday wishes for beta",
-   "position": 1,
-   "volume": 1900,
-   "url": "https://blog.bluestone.com/bete-ke-liye-birthday-wishes-in-english-2026/"
-  },
-  {
-   "keyword": "emotional daughters day quotes",
-   "position": 1,
-   "volume": 1900,
-   "url": "https://blog.bluestone.com/emotional-daughters-day-quotes-2026/"
-  },
-  {
-   "keyword": "ganpati visarjan captions",
-   "position": 1,
-   "volume": 1900,
-   "url": "https://blog.bluestone.com/ganapati-visarjan-quote-2026/"
-  },
-  {
-   "keyword": "heart touching birthday wishes for sir",
-   "position": 1,
-   "volume": 1900,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
-  },
-  {
-   "keyword": "elephant hair ring benefits",
-   "position": 1,
-   "volume": 1900,
-   "url": "https://blog.bluestone.com/elephant-hair-rings-designs-benefits-traditions-finger-placement-guide/"
-  },
-  {
-   "keyword": "2025 lagan date",
-   "position": 1,
-   "volume": 1900,
-   "url": "https://blog.bluestone.com/best-wedding-dates-in-2025-auspicious-hindu-panchang/"
-  },
-  {
-   "keyword": "happy birthday respected sir",
-   "position": 1,
-   "volume": 1600,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
-  },
-  {
-   "keyword": "ugadi 2022 wishes in telugu",
-   "position": 1,
-   "volume": 1600,
-   "url": "https://blog.bluestone.com/happy-ugadi-wishes-in-telugu-2027/"
-  },
-  {
-   "keyword": "engagement anniversary quotes for husband",
-   "position": 1,
-   "volume": 1600,
-   "url": "https://blog.bluestone.com/engagement-anniversary-quotes-for-husband-2026/"
-  },
-  {
-   "keyword": "birthday wishes for senior sir",
-   "position": 1,
-   "volume": 1600,
-   "url": "https://blog.bluestone.com/happy-birthday-sir-message/"
+   "month": "2026-11",
+   "cited": 420,
+   "aio_keywords": 7804
   }
  ]
 }

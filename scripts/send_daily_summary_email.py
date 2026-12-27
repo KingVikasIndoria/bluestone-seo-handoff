@@ -808,56 +808,55 @@ Charts Included:
 2. Monthly Organic Impressions (Last 6 Months)
 """
 
-    # AI Overview block, from the Semrush snapshot in ai_overviews.json
+    # AI Overview block: 12-month Semrush history in ai_overviews.json
     aio_html, aio_text = "", ""
     try:
         with open(SCRIPT_DIR.parent / "ai_overviews.json", "r", encoding="utf-8") as f:
             aio = json.load(f)
     except FileNotFoundError:
         aio = None
-    if aio and aio.get("keywords"):
-        seen, kws = set(), []
-        for k in aio["keywords"]:
-            if k["keyword"] not in seen:
-                seen.add(k["keyword"]); kws.append(k)
-        pages = {}
-        for k in kws:
-            pg = pages.setdefault(k["url"], {"n": 0, "vol": 0, "top": k["keyword"]})
-            pg["n"] += 1; pg["vol"] += k["volume"]
-        top_pages = sorted(pages.items(), key=lambda x: x[1]["vol"], reverse=True)[:8]
-        total_vol = sum(k["volume"] for k in kws)
-        as_of = datetime.strptime(aio.get("as_of", "")[:10], "%Y-%m-%d").strftime("%-d %b %Y") if aio.get("as_of") else ""
-        def _slug(u):
-            return u.rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
-        def _short(u):
-            t = _slug(u)
-            return t if len(t) <= 38 else t[:36].rstrip() + "…"
+    if aio and aio.get("monthly"):
+        hist = sorted(aio["monthly"], key=lambda m: m["month"])[-12:]
+        labels = [datetime.strptime(m["month"], "%Y-%m").strftime("%b %y") for m in hist]
+        last, first = hist[-1], hist[0]
+        last_label = datetime.strptime(last["month"], "%Y-%m").strftime("%b %Y")
         aio_chart_url = create_quickchart_url({
-            "type": "horizontalBar",
+            "type": "line",
             "data": {
-                "labels": [_short(u) for u, _ in top_pages],
-                "datasets": [{"label": "Monthly searches on cited keywords", "data": [d["vol"] for _, d in top_pages],
-                              "backgroundColor": "#4f46e5", "borderRadius": 4}]
+                "labels": labels,
+                "datasets": [
+                    {"label": "Times an AI Overview cites the blog", "data": [m["cited"] for m in hist], "yAxisID": "y1",
+                     "borderColor": "#4f46e5", "backgroundColor": "rgba(79,70,229,0.10)", "fill": True, "borderWidth": 3, "pointRadius": 3, "lineTension": 0.3},
+                    {"label": "Blog keywords that show an AI Overview", "data": [m["aio_keywords"] for m in hist], "yAxisID": "y2",
+                     "borderColor": "#f59e0b", "fill": False, "borderWidth": 2, "borderDash": [5, 4], "pointRadius": 2, "lineTension": 0.3}
+                ]
             },
             "options": {
-                "legend": {"display": False},
-                "scales": {"xAxes": [{"ticks": {"beginAtZero": True, "fontColor": "#64748b"}, "gridLines": {"color": "#f1f5f9"}}],
-                           "yAxes": [{"ticks": {"fontColor": "#1e293b", "fontSize": 11}, "gridLines": {"display": False}}]},
-                "plugins": {"datalabels": {"display": True, "anchor": "end", "align": "end", "color": "#1e293b", "font": {"size": 10, "weight": "bold"}}}
+                "legend": {"position": "bottom", "labels": {"fontColor": "#334155", "boxWidth": 14}},
+                "scales": {
+                    "xAxes": [{"ticks": {"fontColor": "#64748b"}, "gridLines": {"display": False}}],
+                    "yAxes": [
+                        {"id": "y1", "position": "left", "ticks": {"beginAtZero": True, "fontColor": "#4f46e5"}, "gridLines": {"color": "#f1f5f9"},
+                         "scaleLabel": {"display": True, "labelString": "Citations", "fontColor": "#4f46e5"}},
+                        {"id": "y2", "position": "right", "ticks": {"beginAtZero": True, "fontColor": "#b45309"}, "gridLines": {"display": False},
+                         "scaleLabel": {"display": True, "labelString": "Keywords", "fontColor": "#b45309"}}
+                    ]
+                }
             }
-        }, width=620, height=320)
+        }, width=620, height=300)
         aio_html = f"""<!-- Weekly AI Overviews -->
-          <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Citing the Blog</h2>
-          <div style="font-size: 12px; color: #64748b; margin: -4px 0 8px 0;">Keywords where Google's AI Overview links to blog.bluestone.com. Semrush, Google India, top {len(kws)} keywords by search volume, as of {as_of}.</div>
-          <div style="font-size: 13px; color: #0f172a; margin-bottom: 10px;"><strong>{len(kws)}</strong> keywords cited • <strong>{len(pages)}</strong> blog pages • <strong>{total_vol:,}</strong> combined monthly searches</div>
+          <div style="display: table; width: 100%; margin-bottom: 8px;">
+            <div style="display: table-cell; font-size: 13px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Trend (Last 12 Months)</div>
+            <div style="display: table-cell; text-align: right; font-size: 11px; color: #4f46e5; font-weight: 600;">Semrush • Google India</div>
+          </div>
+          <div style="font-size: 12px; color: #64748b; margin: 0 0 8px 0;">{last_label}: AI Overviews cited the blog <strong style="color:#0f172a;">{last['cited']:,}</strong> times; <strong style="color:#0f172a;">{last['aio_keywords']:,}</strong> blog keywords show an AI Overview (from {first['aio_keywords']:,} in {labels[0]}). Monthly figures, latest month Semrush has published.</div>
           <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 26px;">
-            <img src="{aio_chart_url}" alt="Monthly searches on AI Overview keywords citing each blog page" style="width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto;" />
-            <div style="font-size: 11px; color: #64748b; margin-top: 6px;">Top 8 blog pages by monthly searches on the keywords where Google's AI Overview cites them.</div>
+            <img src="{aio_chart_url}" alt="Google AI Overviews citing the blog, last 12 months" style="width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto;" />
           </div>
 
           """
         html_content = html_content.replace("<!-- Strategy Pivot Table -->", aio_html + "<!-- Strategy Pivot Table -->", 1)
-        aio_text = f"Google AI Overviews citing the blog (Semrush, Google India, as of {as_of}): {len(kws)} keywords, {len(pages)} pages, {total_vol:,} monthly searches\n" + "\n".join(f"- {_slug(u)}: {d['n']} keywords, {d['vol']:,} searches" for u, d in top_pages) + "\n\n"
+        aio_text = f"Google AI Overviews (Semrush, Google India, {last_label}): cited the blog {last['cited']:,} times; {last['aio_keywords']:,} blog keywords show an AI Overview\n" + "\n".join(f"- {l}: {m['cited']:,} citations, {m['aio_keywords']:,} keywords" for l, m in zip(labels, hist)) + "\n\n"
         plain_content = plain_content.replace("Latest Published Articles", aio_text + "Latest Published Articles", 1)
 
     # Never mail the built-in sample figures as if they were live GA4 data
