@@ -808,7 +808,8 @@ Charts Included:
 2. Monthly Organic Impressions (Last 6 Months)
 """
 
-    # AI Overview block: 12-month Semrush history in ai_overviews.json
+    # AI Overview block: Semrush monthly history in ai_overviews.json, charted from AIO_CHART_START
+    AIO_CHART_START = "2026-03"
     aio_html, aio_text = "", ""
     try:
         with open(SCRIPT_DIR.parent / "ai_overviews.json", "r", encoding="utf-8") as f:
@@ -816,7 +817,7 @@ Charts Included:
     except FileNotFoundError:
         aio = None
     if aio and aio.get("monthly"):
-        hist = sorted(aio["monthly"], key=lambda m: m["month"])[-12:]
+        hist = [m for m in sorted(aio["monthly"], key=lambda m: m["month"]) if m["month"] >= AIO_CHART_START]
         labels = [datetime.strptime(m["month"], "%Y-%m").strftime("%b %y") for m in hist]
         last, first = hist[-1], hist[0]
         last_label = datetime.strptime(last["month"], "%Y-%m").strftime("%b %Y")
@@ -846,12 +847,12 @@ Charts Included:
         }, width=620, height=300)
         aio_html = f"""<!-- Weekly AI Overviews -->
           <div style="display: table; width: 100%; margin-bottom: 8px;">
-            <div style="display: table-cell; font-size: 13px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Trend (Last 12 Months)</div>
+            <div style="display: table-cell; font-size: 13px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">🤖 Google AI Overviews Trend (Since {datetime.strptime(AIO_CHART_START, '%Y-%m'):%B %Y})</div>
             <div style="display: table-cell; text-align: right; font-size: 11px; color: #4f46e5; font-weight: 600;">Semrush • Google India</div>
           </div>
           <div style="font-size: 12px; color: #64748b; margin: 0 0 8px 0;">{last_label}: AI Overviews cited the blog <strong style="color:#0f172a;">{last['cited']:,}</strong> times; <strong style="color:#0f172a;">{last['aio_keywords']:,}</strong> blog keywords show an AI Overview (from {first['aio_keywords']:,} in {labels[0]}). Monthly figures, latest month Semrush has published.</div>
           <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 26px;">
-            <img src="{aio_chart_url}" alt="Google AI Overviews citing the blog, last 12 months" style="width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto;" />
+            <img src="{aio_chart_url}" alt="Google AI Overviews citing the blog, monthly" style="width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto;" />
           </div>
 
           """
