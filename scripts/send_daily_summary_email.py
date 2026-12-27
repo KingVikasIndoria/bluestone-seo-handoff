@@ -856,7 +856,7 @@ Charts Included:
           </div>
 
           """
-        html_content = html_content.replace("<!-- Strategy Pivot Table -->", aio_html + "<!-- Strategy Pivot Table -->", 1)
+        html_content = html_content.replace("<!-- GRAPH 2: 6-Month Organic Impressions -->", aio_html + "<!-- GRAPH 2: 6-Month Organic Impressions -->", 1)
         aio_text = f"Google AI Overviews (Semrush, Google India, {last_label}): cited the blog {last['cited']:,} times; {last['aio_keywords']:,} blog keywords show an AI Overview\n" + "\n".join(f"- {l}: {m['cited']:,} citations, {m['aio_keywords']:,} keywords" for l, m in zip(labels, hist)) + "\n\n"
         plain_content = plain_content.replace("Latest Published Articles", aio_text + "Latest Published Articles", 1)
 
