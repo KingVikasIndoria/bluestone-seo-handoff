@@ -998,3 +998,17 @@ body {
     font-size: 18px;
   }
 }
+
+/* Gold rate pages section */
+.gold-pages { padding: 20px; margin-top: 20px; margin-bottom: 20px; }
+.gold-pages-head { margin-bottom: 12px; }
+.gold-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.gold-stat { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 14px; }
+.gold-stat .gs-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+.gold-stat .gs-val { display: block; font-size: 20px; font-weight: 700; color: var(--text-heading); margin-top: 2px; }
+.gold-filter { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.gold-pages .data-table td a { color: var(--text-heading); text-decoration: none; font-weight: 600; }
+.gold-pages .data-table td a:hover { text-decoration: underline; }
+.gold-pages .gp-url { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; }
+.gold-pages .gp-yes { color: #15803d; font-weight: 600; }
+.gold-pages .gp-no { color: #b45309; font-weight: 600; }

@@ -15,7 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- Custom Styles (Cache Buster v16) -->
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   
@@ -246,6 +246,39 @@
       </div>
     </section>
 
+    <!-- Gold Rate Pages (WordPress pages, not blogs: kept out of every blog count) -->
+    <section class="glass-card gold-pages" id="goldPagesSection" style="display:none;">
+      <div class="chart-header gold-pages-head">
+        <h3><i class="fa-solid fa-coins" style="color:#b8860b"></i> Gold Rate Pages</h3>
+        <span class="badge-tag">Not counted as blogs · updated daily</span>
+      </div>
+      <div class="gold-stats" id="goldStats"></div>
+      <div class="gold-filter" id="goldFilter">
+        <button class="tab-btn active" data-gold="all">All</button>
+        <button class="tab-btn" data-gold="India">India</button>
+        <button class="tab-btn" data-gold="State">States</button>
+        <button class="tab-btn" data-gold="City">Cities</button>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table" id="goldTable">
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>Type</th>
+              <th>In Google</th>
+              <th style="text-align:right">Clicks</th>
+              <th style="text-align:right">Impressions</th>
+              <th style="text-align:right">CTR</th>
+              <th style="text-align:right">Position</th>
+              <th>Top query</th>
+              <th>Rates updated</th>
+            </tr>
+          </thead>
+          <tbody id="goldTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Controls & Filters Section -->
     <section class="controls-section glass-card">
       <div class="tab-group">
@@ -424,6 +457,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=27"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

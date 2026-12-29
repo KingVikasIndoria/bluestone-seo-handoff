@@ -52,6 +52,7 @@ async function fetchDashboardData() {
     renderMonthlyTrendChart();
     renderRankBreakdownTable();
     renderWeeklyIndexingSection();
+    renderGoldRatePages();
 
     // Render Table
     renderTable();
@@ -1062,3 +1063,58 @@ document.addEventListener("keydown", (e) => {
     closeKpiModal();
   }
 });
+
+// Gold rate pages: WordPress pages under /gold-rate/ (not blogs, so outside every blog count)
+let goldFilterType = "all";
+
+function renderGoldRatePages() {
+  const gold = appData.gold_rate_pages;
+  const section = document.getElementById("goldPagesSection");
+  if (!section || !gold || !(gold.pages || []).length) return;
+  section.style.display = "";
+  const s = gold.summary || {};
+  const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
+  const stats = [
+    ["Pages live", fmt(s.count)],
+    ["In Google", `${fmt(s.in_google)} / ${fmt(s.count)}`],
+    ["Clicks (30d)", fmt(s.total_clicks)],
+    ["Impressions (30d)", fmt(s.total_impressions)],
+    ["CTR", `${s.ctr || 0}%`],
+    ["Avg position", s.avg_position ? s.avg_position : "–"],
+  ];
+  document.getElementById("goldStats").innerHTML = stats.map(([l, v]) =>
+    `<div class="gold-stat"><span class="gs-label">${l}</span><span class="gs-val">${v}</span></div>`).join("");
+
+  document.querySelectorAll("#goldFilter .tab-btn").forEach((b) => {
+    b.onclick = () => {
+      goldFilterType = b.dataset.gold;
+      document.querySelectorAll("#goldFilter .tab-btn").forEach((x) => x.classList.toggle("active", x === b));
+      renderGoldRows();
+    };
+  });
+  renderGoldRows();
+}
+
+function renderGoldRows() {
+  const esc = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
+  const rows = (appData.gold_rate_pages.pages || []).filter((p) => goldFilterType === "all" || p.type === goldFilterType);
+  document.getElementById("goldTableBody").innerHTML = rows.map((p) => {
+    const path = p.link.replace("https://blog.bluestone.com", "");
+    const q = (p.top_queries || [])[0];
+    const google = p.in_google
+      ? `<span class="gp-yes">Yes</span>${p.first_seen ? `<span class="gp-url">since ${esc(p.first_seen)}</span>` : ""}`
+      : `<span class="gp-no">Not yet</span>`;
+    return `<tr>
+      <td><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="gp-url">${esc(path)}</span></td>
+      <td>${esc(p.type)}</td>
+      <td>${google}</td>
+      <td style="text-align:right">${fmt(p.clicks)}</td>
+      <td style="text-align:right">${fmt(p.impressions)}</td>
+      <td style="text-align:right">${p.impressions ? p.ctr + "%" : "–"}</td>
+      <td style="text-align:right">${p.position ? p.position : "–"}</td>
+      <td>${q ? `${esc(q.query)}<span class="gp-url">${fmt(q.impressions)} impr · pos ${q.position}</span>` : "–"}</td>
+      <td>${esc(p.last_updated)}</td>
+    </tr>`;
+  }).join("");
+}

@@ -137,6 +137,79 @@ def fetch_wp_posts_parallel(max_pages=None):
     print(f"✅ Total fetched WP posts: {len(all_posts)}")
     return all_posts
 
+GOLD_RATE_PREFIX = "https://blog.bluestone.com/gold-rate/"
+WP_PAGES_URL = "https://blog.bluestone.com/wp-json/wp/v2/pages"
+
+def fetch_gold_rate_pages():
+    """Published WordPress pages under /gold-rate/ (India hub, state and city gold rate pages).
+    They are pages, not posts, so they never count as blogs; the dashboard shows them on their own."""
+    pages, page = [], 1
+    while True:
+        try:
+            r = requests.get(f"{WP_PAGES_URL}?per_page=100&page={page}&status=publish"
+                             "&_fields=id,date,modified,link,title", auth=WP_AUTH, timeout=25)
+        except Exception as e:
+            print(f"⚠️ Gold rate pages: WP pages request failed ({e})")
+            break
+        if r.status_code != 200:
+            break
+        batch = r.json()
+        if not isinstance(batch, list) or not batch:
+            break
+        pages += [p for p in batch if normalize_url(p.get("link", "")).startswith(GOLD_RATE_PREFIX)]
+        if page >= int(r.headers.get("X-WP-TotalPages", page)):
+            break
+        page += 1
+    print(f"🪙 Gold rate pages on WordPress: {len(pages)}")
+    return pages
+
+def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed_map, w3_page_map, indexed_history):
+    """Rows for the Gold rate pages section. GSC is matched on the full URL only, because
+    city slugs such as 'delhi' could clash with a blog post's slug."""
+    rows = []
+    links = [normalize_url(p.get("link", "")) for p in wp_pages]
+    for p in wp_pages:
+        link = normalize_url(p.get("link", ""))
+        depth = len(link[len(GOLD_RATE_PREFIX):].strip("/").split("/")) if link != GOLD_RATE_PREFIX else 0
+        if depth == 1 and not any(o != link and o.startswith(link) for o in links):
+            depth = 2  # a top-level city with no state page above it, e.g. /gold-rate/delhi/
+        gsc = gsc_page_map.get(link) or {"clicks": 0, "impressions": 0, "ctr": 0.0, "position": 0.0}
+        queries = queries_by_page.get(link) or []
+        if gsc["impressions"] > 0:
+            indexed_history.add(link)
+        rows.append({
+            "wp_id": p.get("id"),
+            "title": html.unescape(p.get("title", {}).get("rendered", "")),
+            "link": link,
+            "type": ["India", "State", "City"][min(depth, 2)],
+            "published_date": (p.get("date") or "")[:10],
+            "last_updated": (p.get("modified") or "")[:16].replace("T", " "),
+            "clicks": gsc["clicks"],
+            "impressions": gsc["impressions"],
+            "ctr": gsc["ctr"],
+            "position": gsc["position"],
+            "last_week_impressions": (w3_page_map.get(link) or {}).get("impressions", 0),
+            "first_seen": first_indexed_map.get(link, ""),
+            "in_google": link in indexed_history,
+            "top_queries": [{"query": q["query"], "clicks": q["clicks"], "impressions": q["impressions"],
+                             "position": q["position"]} for q in queries[:5]],
+        })
+    rows.sort(key=lambda r: (["India", "State", "City"].index(r["type"]), -r["impressions"], r["title"]))
+    clicks = sum(r["clicks"] for r in rows)
+    imps = sum(r["impressions"] for r in rows)
+    positions = [r["position"] for r in rows if r["position"] > 0]
+    return {
+        "summary": {
+            "count": len(rows),
+            "in_google": sum(r["in_google"] for r in rows),
+            "total_clicks": clicks,
+            "total_impressions": imps,
+            "ctr": round(clicks / imps * 100, 2) if imps else 0.0,
+            "avg_position": round(sum(positions) / len(positions), 1) if positions else 0.0,
+        },
+        "pages": rows,
+    }
+
 def fetch_gsc_data(service):
     print("📊 Querying Google Search Console API...")
     
@@ -451,6 +524,8 @@ def main():
 
     wp_posts = fetch_wp_posts_parallel()
     gsc_page_map, queries_by_page, raw_daily_rows, devices, first_indexed_map, w1_page_map, w2_page_map, w3_page_map, week_labels = fetch_gsc_data(service)
+    gold_rate_pages = build_gold_rate_pages(fetch_gold_rate_pages(), gsc_page_map, queries_by_page,
+                                            first_indexed_map, w3_page_map, indexed_history)
 
     processed_blogs = []
     seen_urls = set()
@@ -838,7 +913,8 @@ def main():
         "monthly_trends_12m": monthly_trends_12m,
         "post_july16_indexing_trend": post_july16_indexing_trend,
         "weekly_indexing_trend": weekly_indexing_trend,
-        "devices": devices
+        "devices": devices,
+        "gold_rate_pages": gold_rate_pages
     }
 
     DASHBOARD_DIR.mkdir(parents=True, exist_ok=True)
