@@ -1094,9 +1094,9 @@ function renderGoldRatePages() {
   const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
   const stats = [
     ["Pages live", fmt(s.count)],
-    ["In Google", `${fmt(s.in_google)} / ${fmt(s.count)}`],
-    ["Clicks (30d)", fmt(s.total_clicks)],
-    ["Impressions (30d)", fmt(s.total_impressions)],
+    ["Indexed", `${fmt(s.in_google)} / ${fmt(s.count)}`],
+    ["Clicks (30d, to today)", fmt(s.total_clicks)],
+    ["Impressions (30d, to today)", fmt(s.total_impressions)],
     ["CTR", `${s.ctr || 0}%`],
     ["Avg position", s.avg_position ? s.avg_position : "–"],
   ];
@@ -1121,8 +1121,8 @@ function renderGoldRows() {
     const path = p.link.replace("https://blog.bluestone.com", "");
     const q = (p.top_queries || [])[0];
     const google = p.in_google
-      ? `<span class="gp-yes">Yes</span>${p.first_seen ? `<span class="gp-url">since ${esc(p.first_seen)}</span>` : ""}`
-      : `<span class="gp-no">Not yet</span>`;
+      ? `<span class="gp-yes">Indexed</span>${p.last_crawl ? `<span class="gp-url">crawled ${esc(p.last_crawl)}</span>` : ""}`
+      : `<span class="gp-no">${esc(p.coverage || "Not yet")}</span>`;
     return `<tr>
       <td><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.title)}</a><span class="gp-url">${esc(path)}</span></td>
       <td>${esc(p.type)}</td>

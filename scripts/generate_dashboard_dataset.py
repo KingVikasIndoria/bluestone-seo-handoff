@@ -164,9 +164,53 @@ def fetch_gold_rate_pages():
     print(f"🪙 Gold rate pages on WordPress: {len(pages)}")
     return pages
 
-def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed_map, w3_page_map, indexed_history):
+def gold_fresh_search_data(service):
+    """Clicks/impressions and queries for /gold-rate/ pages over the last 30 days up to today,
+    using Google's fresh data: these pages are new, and the blog window stops 2 days back."""
+    today = datetime.now().strftime("%Y-%m-%d")
+    body = {"startDate": START_DATE_30D, "endDate": today, "dataState": "all", "rowLimit": 25000,
+            "dimensionFilterGroups": [{"filters": [{"dimension": "page", "operator": "includingRegex",
+                                                    "expression": r"^https://blog\.bluestone\.com/gold-rate/"}]}]}
+    pages, queries = {}, {}
+    try:
+        for r in service.searchanalytics().query(siteUrl=SITE_URL, body=dict(body, dimensions=["page"])).execute().get("rows", []):
+            item = {"clicks": int(r.get("clicks", 0)), "impressions": int(r.get("impressions", 0)),
+                    "ctr": round(r.get("ctr", 0) * 100, 2), "position": round(r.get("position", 0), 1)}
+            merge_gsc_row(pages, (gsc_article_url(r["keys"][0]),), item)
+        for r in service.searchanalytics().query(siteUrl=SITE_URL, body=dict(body, dimensions=["page", "query"])).execute().get("rows", []):
+            q = {"query": r["keys"][1], "clicks": int(r.get("clicks", 0)), "impressions": int(r.get("impressions", 0)),
+                 "ctr": round(r.get("ctr", 0) * 100, 2), "position": round(r.get("position", 0), 1)}
+            merge_gsc_row(queries.setdefault(gsc_article_url(r["keys"][0]), {}), (q["query"],), q)
+    except Exception as e:
+        print(f"⚠️ Gold rate pages: fresh GSC query failed ({e})")
+    queries = {k: sorted(v.values(), key=lambda x: (x["clicks"], x["impressions"]), reverse=True) for k, v in queries.items()}
+    return pages, queries
+
+def gold_index_status(service, links):
+    """Google's URL Inspection verdict for each gold rate page (30 calls; quota is 2,000/day)."""
+    out = {}
+    for link in links:
+        try:
+            r = service.urlInspection().index().inspect(
+                body={"inspectionUrl": link, "siteUrl": SITE_URL}).execute()
+            st = r.get("inspectionResult", {}).get("indexStatusResult", {})
+            out[link] = {"indexed": st.get("verdict") == "PASS", "coverage": st.get("coverageState", ""),
+                         "last_crawl": (st.get("lastCrawlTime") or "")[:10]}
+        except Exception as e:
+            print(f"⚠️ URL Inspection failed for {link}: {e}")
+    print(f"🔎 URL Inspection: {sum(v['indexed'] for v in out.values())}/{len(links)} gold rate pages indexed")
+    return out
+
+def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed_map, w3_page_map, indexed_history, service=None):
     """Rows for the Gold rate pages section. GSC is matched on the full URL only, because
-    city slugs such as 'delhi' could clash with a blog post's slug."""
+    city slugs such as 'delhi' could clash with a blog post's slug. With a service, search numbers
+    come from fresh data up to today and 'In Google' from URL Inspection."""
+    if service is not None:
+        fresh_pages, fresh_queries = gold_fresh_search_data(service)
+        gsc_page_map, queries_by_page = fresh_pages, fresh_queries
+        status = gold_index_status(service, [normalize_url(p.get("link", "")) for p in wp_pages])
+    else:
+        status = {}
     rows = []
     links = [normalize_url(p.get("link", "")) for p in wp_pages]
     for p in wp_pages:
@@ -192,7 +236,9 @@ def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed
             "position": gsc["position"],
             "last_week_impressions": (w3_page_map.get(link) or {}).get("impressions", 0),
             "first_seen": first_indexed_map.get(link, ""),
-            "in_google": link in indexed_history,
+            "in_google": status[link]["indexed"] if link in status else link in indexed_history,
+            "coverage": (status.get(link) or {}).get("coverage", ""),
+            "last_crawl": (status.get(link) or {}).get("last_crawl", ""),
             "top_queries": [{"query": q["query"], "clicks": q["clicks"], "impressions": q["impressions"],
                              "position": q["position"]} for q in queries[:5]],
         })
@@ -527,7 +573,7 @@ def main():
     wp_posts = fetch_wp_posts_parallel()
     gsc_page_map, queries_by_page, raw_daily_rows, devices, first_indexed_map, w1_page_map, w2_page_map, w3_page_map, week_labels = fetch_gsc_data(service)
     gold_rate_pages = build_gold_rate_pages(fetch_gold_rate_pages(), gsc_page_map, queries_by_page,
-                                            first_indexed_map, w3_page_map, indexed_history)
+                                            first_indexed_map, w3_page_map, indexed_history, service)
 
     processed_blogs = []
     seen_urls = set()
