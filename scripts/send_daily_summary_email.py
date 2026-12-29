@@ -75,7 +75,7 @@ try:
 except ImportError:
     from scripts.ga4_analytics import fetch_ga4_utm_data
 
-def get_3w_publish_volume(all_blogs, refreshed=()):
+def get_3w_publish_volume(all_blogs, refreshed=(), gold_pages=()):
     now = datetime.now()
     dist_to_mon = now.weekday()
     current_mon = datetime(now.year, now.month, now.day) - timedelta(days=dist_to_mon)
@@ -92,7 +92,8 @@ def get_3w_publish_volume(all_blogs, refreshed=()):
             "label": label,
             "is_current": (i == 2),
             "count": 0,
-            "refreshed": 0
+            "refreshed": 0,
+            "gold": 0
         })
     
     for b in all_blogs:
@@ -105,6 +106,25 @@ def get_3w_publish_volume(all_blogs, refreshed=()):
                         w["count"] += 1
             except Exception:
                 pass
+
+    # Gold rate pages (WordPress pages under /gold-rate/) count as blogs in the week they went live,
+    # except those already inside a team-given total (gold_rate_pages_in_team_totals_through)
+    try:
+        _gold_through = json.loads(OVERRIDES_JSON_PATH.read_text(encoding="utf-8")).get("gold_rate_pages_in_team_totals_through", "")
+    except Exception:
+        _gold_through = ""
+    for g in gold_pages:
+        day = (g.get("raw_date") or g.get("published_date", ""))[:10]
+        if _gold_through and day <= _gold_through:
+            continue
+        try:
+            dt = datetime.strptime(day, "%Y-%m-%d").date()
+        except Exception:
+            continue
+        for w in weeks:
+            if w["start"] <= dt <= w["end"]:
+                w["count"] += 1
+                w["gold"] += 1
 
     for r in refreshed:
         try:
@@ -122,8 +142,15 @@ def get_3w_publish_volume(all_blogs, refreshed=()):
         if w["start"] in overrides:
             w["count"], w["note"] = overrides[w["start"]]
             w["refreshed"] = 0
-        elif w["refreshed"]:
-            w["note"] = f"incl. {w['refreshed']} refreshed pages"
+            w["gold"] = 0
+        else:
+            parts = []
+            if w["refreshed"]:
+                parts.append(f"{w['refreshed']} refreshed pages")
+            if w["gold"]:
+                parts.append(f"{w['gold']} gold rate pages")
+            if parts:
+                w["note"] = "incl. " + " + ".join(parts)
 
     return list(reversed(weeks))
 
@@ -275,9 +302,13 @@ def generate_report():
 
     # 3-week publish breakdown & target progress
     refreshed_all = load_refreshed()
-    weeks_3w = get_3w_publish_volume(all_blogs, refreshed_all)
+    weeks_3w = get_3w_publish_volume(all_blogs, refreshed_all, (data.get("gold_rate_pages") or {}).get("pages", []))
     published_this_week = next((w["count"] for w in weeks_3w if w["is_current"]), 0)
     refreshed_this_week = next((w["refreshed"] for w in weeks_3w if w["is_current"]), 0)
+    gold_this_week = next((w["gold"] for w in weeks_3w if w["is_current"]), 0)
+    _extra = [t for t in (f"{refreshed_this_week} refreshed pages" if refreshed_this_week else "",
+                          f"{gold_this_week} gold rate pages" if gold_this_week else "") if t]
+    extra_this_week = ("incl. " + " + ".join(_extra)) if _extra else ""
     # Weekly publishing target by the Monday it takes effect; the latest one applies until changed
     WEEKLY_TARGETS = [(datetime(2000, 1, 3).date(), 100), (datetime(2026, 12, 7).date(), 150), (datetime(2026, 12, 28).date(), 120)]
     _cw = next((w for w in weeks_3w if w["is_current"]), None)
@@ -427,8 +458,8 @@ def generate_report():
     # Refreshed festival pages this week, grouped, for the card note and their own table
     cw = next((w for w in weeks_3w if w["is_current"]), None)
     refreshed_week = [r for r in refreshed_all if cw and cw["start"] <= datetime.strptime(r["date"][:10], "%Y-%m-%d").date() <= cw["end"]]
-    refreshed_card_note = (f'<div style="font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 2px;">incl. {refreshed_this_week} refreshed pages</div>'
-                           if refreshed_this_week else "")
+    refreshed_card_note = (f'<div style="font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 2px;">{extra_this_week}</div>'
+                           if extra_this_week else "")
     groups = {}
     for r in refreshed_week:
         groups.setdefault(r.get("group", "Other"), []).append(r)
@@ -741,7 +772,7 @@ def generate_report():
               </tr>
               <tr>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: #0f172a; vertical-align: top; white-space: nowrap;">Weekly target</td>
-                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, plus pages refreshed and expanded this week, against a target of {weekly_target}.</td>
+                <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; vertical-align: top;">Blog posts published on WordPress this week, plus pages refreshed and expanded this week and gold rate pages that went live this week, against a target of {weekly_target}.</td>
                 <td style="padding: 7px 10px; border-bottom: 1px solid #e2e8f0; font-size: 11px; color: #64748b; vertical-align: top; white-space: nowrap;">{week_period}</td>
               </tr>
               <tr>
@@ -801,7 +832,7 @@ Live Dashboard: https://kingvikasindoria.github.io/bluestone-seo-handoff/
 Key Metrics:
 - Blog Clicks (30d): {overall_clicks:,} ({overall_ctr}% CTR) • {new_strat.get('total_clicks', 0):,} Strategy
 - Blog Impressions (30d): {overall_imp:,} (Avg Pos: {overall_pos}) • {new_strat.get('total_impressions', 0):,} Strategy
-- This Week's Target: {published_this_week} / {weekly_target} Blogs ({target_pct}% of Target, {remaining_blogs} remaining){f" - incl. {refreshed_this_week} refreshed pages" if refreshed_this_week else ""}
+- This Week's Target: {published_this_week} / {weekly_target} Blogs ({target_pct}% of Target, {remaining_blogs} remaining){f" - {extra_this_week}" if extra_this_week else ""}
 - Strategy Indexing Progress: {strat_rate}% ({new_strat.get('indexed_count', 0)}/{new_strat.get('count', 0)})
 
 GA4 Blog -> Store ({ga4_period}):
@@ -819,7 +850,7 @@ Metric Definitions & Timeline:
 - CTR: Clicks ÷ impressions, across all blog articles. [{gsc_period}]
 - Avg position / rank: Average Google ranking of each article, averaged across articles. 1 is the top result; lower is better. [{gsc_period}]
 - Strategy vs legacy: Strategy = posts published on or after {pivot_label}; legacy = posts published before it. [By publish date]
-- Weekly target: Blog posts published on WordPress this week, plus pages refreshed and expanded this week, against a target of {weekly_target}. [{week_period}]
+- Weekly target: Blog posts published on WordPress this week, plus pages refreshed and expanded this week and gold rate pages that went live this week, against a target of {weekly_target}. [{week_period}]
 - Indexed / indexing rate: A post counts as indexed once it has appeared in Google results at least once. The count never goes down. Rate = indexed ÷ published. [Since {pivot_label}, as of today]
 - Blog → store visits: Visits to bluestone.com that came from the blog (GA4 sessions with a blog.bluestone.com referrer or a blog source). [{ga4_period}]
 - Store visitors: Unique people behind those visits. [{ga4_period}]

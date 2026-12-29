@@ -198,7 +198,8 @@ async function loadWeeklyExtras() {
     } catch (e) { return {}; }
   };
   const [ref, ovr] = await Promise.all([get("refreshed_blogs.json"), get("weekly_publish_overrides.json")]);
-  weeklyExtras = { refreshed: (ref && ref.refreshed) || [], overrides: (ovr && ovr.weeks) || [] };
+  weeklyExtras = { refreshed: (ref && ref.refreshed) || [], overrides: (ovr && ovr.weeks) || [],
+                   goldThrough: (ovr && ovr.gold_rate_pages_in_team_totals_through) || "" };
   return weeklyExtras;
 }
 
@@ -251,6 +252,19 @@ async function renderWeeklyPublishTable() {
     }
   });
 
+  // Gold rate pages (WordPress pages under /gold-rate/) count as blogs in the week they went live,
+  // except those already inside a team-given total
+  ((appData.gold_rate_pages || {}).pages || []).forEach(g => {
+    const raw = g.raw_date || g.published_date;
+    if (!raw) return;
+    // already inside a team-given total (weekly_publish_overrides.json)
+    if (extras.goldThrough && String(raw).slice(0, 10) <= extras.goldThrough) return;
+    const dt = parseDay(raw);
+    weeks.forEach(w => {
+      if (dt >= w.start && dt <= w.end) { w.count++; w.gold = (w.gold || 0) + 1; }
+    });
+  });
+
   // Refreshed festival keeper pages count as blogs in the week of their refresh date
   extras.refreshed.forEach(r => {
     if (!r.date) return;
@@ -267,8 +281,11 @@ async function renderWeeklyPublishTable() {
       w.count = parseInt(o.count) || 0;
       w.refreshed = 0;
       w.note = o.note || "";
-    } else if (w.refreshed) {
-      w.note = `incl. ${w.refreshed} refreshed`;
+    } else {
+      const parts = [];
+      if (w.refreshed) parts.push(`${w.refreshed} refreshed`);
+      if (w.gold) parts.push(`${w.gold} gold rate`);
+      if (parts.length) w.note = `incl. ${parts.join(" + ")}`;
     }
   });
 
@@ -1064,7 +1081,8 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Gold rate pages: WordPress pages under /gold-rate/ (not blogs, so outside every blog count)
+// Gold rate pages: WordPress pages under /gold-rate/. They count toward the weekly publishing
+// target (renderWeeklyPublishTable) but stay out of the blog lists and blog search stats.
 let goldFilterType = "all";
 
 function renderGoldRatePages() {

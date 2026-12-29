@@ -142,7 +142,8 @@ WP_PAGES_URL = "https://blog.bluestone.com/wp-json/wp/v2/pages"
 
 def fetch_gold_rate_pages():
     """Published WordPress pages under /gold-rate/ (India hub, state and city gold rate pages).
-    They are pages, not posts, so they never count as blogs; the dashboard shows them on their own."""
+    They count toward the weekly publishing target (email and dashboard add them by publish date),
+    but stay out of the blog lists and blog search stats; the dashboard shows them on their own."""
     pages, page = [], 1
     while True:
         try:
@@ -183,6 +184,7 @@ def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed
             "link": link,
             "type": ["India", "State", "City"][min(depth, 2)],
             "published_date": (p.get("date") or "")[:10],
+            "raw_date": p.get("date") or "",
             "last_updated": (p.get("modified") or "")[:16].replace("T", " "),
             "clicks": gsc["clicks"],
             "impressions": gsc["impressions"],
