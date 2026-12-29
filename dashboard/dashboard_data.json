@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "Dec 29, 2026 12:23 PM",
+    "generated_at": "Dec 29, 2026 06:07 PM",
     "start_date": "2026-11-28",
     "end_date": "2026-12-27",
     "strategy_pivot_date": "2026-07-16",
@@ -211857,10 +211857,10 @@
     "summary": {
       "count": 30,
       "in_google": 30,
-      "total_clicks": 0,
-      "total_impressions": 5,
-      "ctr": 0.0,
-      "avg_position": 4.9
+      "total_clicks": 1,
+      "total_impressions": 38,
+      "ctr": 2.63,
+      "avg_position": 28.9
     },
     "pages": [
       {
@@ -211884,8 +211884,20 @@
           {
             "query": "bluestone gold rate today",
             "clicks": 0,
-            "impressions": 2,
-            "position": 6.5
+            "impressions": 3,
+            "position": 4.7
+          },
+          {
+            "query": "22 kt",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 4
+          },
+          {
+            "query": "blue stone gold rate",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 1
           },
           {
             "query": "gold rate today bluestone 24 carat",
@@ -211894,6 +211906,57 @@
             "position": 1
           }
         ]
+      },
+      {
+        "wp_id": 45617,
+        "title": "Gold Rate in Punjab",
+        "link": "https://blog.bluestone.com/gold-rate/punjab/",
+        "type": "State",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:35",
+        "last_updated": "2026-12-29 12:17",
+        "clicks": 0,
+        "impressions": 6,
+        "ctr": 0,
+        "position": 47.2,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "today gold price punjab",
+            "clicks": 0,
+            "impressions": 3,
+            "position": 37.3
+          },
+          {
+            "query": "gold price in punjab ludhiana",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "wp_id": 45615,
+        "title": "Gold Rate in Maharashtra",
+        "link": "https://blog.bluestone.com/gold-rate/maharashtra/",
+        "type": "State",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:31",
+        "last_updated": "2026-12-29 12:17",
+        "clicks": 0,
+        "impressions": 4,
+        "ctr": 0,
+        "position": 74.8,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
       },
       {
         "wp_id": 45612,
@@ -211972,50 +212035,12 @@
         "top_queries": []
       },
       {
-        "wp_id": 45615,
-        "title": "Gold Rate in Maharashtra",
-        "link": "https://blog.bluestone.com/gold-rate/maharashtra/",
-        "type": "State",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:31",
-        "last_updated": "2026-12-29 12:17",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
         "wp_id": 45616,
         "title": "Gold Rate in Odisha",
         "link": "https://blog.bluestone.com/gold-rate/odisha/",
         "type": "State",
         "published_date": "2026-12-28",
         "raw_date": "2026-12-28T01:06:33",
-        "last_updated": "2026-12-29 12:17",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45617,
-        "title": "Gold Rate in Punjab",
-        "link": "https://blog.bluestone.com/gold-rate/punjab/",
-        "type": "State",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:35",
         "last_updated": "2026-12-29 12:17",
         "clicks": 0,
         "impressions": 0,
@@ -212112,17 +212137,17 @@
         "top_queries": []
       },
       {
-        "wp_id": 44533,
-        "title": "Gold Rate Today in Bangalore (29 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/karnataka/bangalore/",
+        "wp_id": 45585,
+        "title": "Gold Rate Today in Delhi (29 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/delhi/",
         "type": "City",
         "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T00:34:42",
+        "raw_date": "2026-12-28T00:34:45",
         "last_updated": "2026-12-29 12:17",
         "clicks": 0,
-        "impressions": 1,
-        "ctr": 0.0,
-        "position": 4,
+        "impressions": 18,
+        "ctr": 0,
+        "position": 9.4,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
@@ -212130,18 +212155,93 @@
         "last_crawl": "2026-12-28",
         "top_queries": [
           {
+            "query": "gold price for today in delhi",
+            "clicks": 0,
+            "impressions": 14,
+            "position": 9
+          },
+          {
+            "query": "gold rate today in delhi",
+            "clicks": 0,
+            "impressions": 11,
+            "position": 9.7
+          },
+          {
+            "query": "gold rate today bluestone",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 1
+          }
+        ]
+      },
+      {
+        "wp_id": 44533,
+        "title": "Gold Rate Today in Bangalore (29 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/karnataka/bangalore/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T00:34:42",
+        "last_updated": "2026-12-29 12:17",
+        "clicks": 1,
+        "impressions": 4,
+        "ctr": 25.0,
+        "position": 3.5,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "gold rate today bluestone",
+            "clicks": 1,
+            "impressions": 1,
+            "position": 1
+          },
+          {
             "query": "24 carat 12 gram gold price today order",
             "clicks": 0,
             "impressions": 1,
             "position": 4
           },
           {
-            "query": "gold rate today bangalore sell",
+            "query": "24 carat 12 gram gold price today sell",
             "clicks": 0,
             "impressions": 1,
-            "position": 10
+            "position": 4
+          },
+          {
+            "query": "gold rate live bangalore",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 5
+          },
+          {
+            "query": "gold rate today bangalore",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 11
           }
         ]
+      },
+      {
+        "wp_id": 45633,
+        "title": "Gold Rate Today in Bareilly (29 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/uttar-pradesh/bareilly/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:55",
+        "last_updated": "2026-12-29 12:17",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 81,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
       },
       {
         "wp_id": 45623,
@@ -212215,25 +212315,6 @@
         "top_queries": []
       },
       {
-        "wp_id": 45633,
-        "title": "Gold Rate Today in Bareilly (29 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/uttar-pradesh/bareilly/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:55",
-        "last_updated": "2026-12-29 12:17",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
         "wp_id": 45624,
         "title": "Gold Rate Today in Bhubaneswar (29 Dec 2026)",
         "link": "https://blog.bluestone.com/gold-rate/odisha/bhubaneswar/",
@@ -212270,32 +212351,6 @@
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
         "top_queries": []
-      },
-      {
-        "wp_id": 45585,
-        "title": "Gold Rate Today in Delhi (29 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/delhi/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T00:34:45",
-        "last_updated": "2026-12-29 12:17",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": [
-          {
-            "query": "gold price for today in delhi",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 9
-          }
-        ]
       },
       {
         "wp_id": 45627,
@@ -212409,7 +212464,14 @@
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
-        "top_queries": []
+        "top_queries": [
+          {
+            "query": "916 gold rate today salem",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 8
+          }
+        ]
       },
       {
         "wp_id": 45631,
@@ -212447,7 +212509,20 @@
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
-        "top_queries": []
+        "top_queries": [
+          {
+            "query": "gold price today siliguri",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 9
+          },
+          {
+            "query": "आज का सोने और चांदी का भाव",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 5
+          }
+        ]
       },
       {
         "wp_id": 45637,
