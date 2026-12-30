@@ -687,7 +687,7 @@ def generate_report():
 
           <!-- 3-Week Publish Volume -->
           <h2 style="font-size: 14px; font-weight: 700; margin: 0 0 10px 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">📅 Publish Volume (Last 3 Weeks)</h2>
-          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date, plus pages refreshed that week.</div>
+          <div style="font-size: 11px; color: #64748b; margin: -4px 0 8px 0;">Monday–Sunday weeks, by WordPress publish date, plus pages refreshed and gold rate pages that went live that week.</div>
           <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 8px;">
             <thead>
               <tr style="background: #f8fafc;">
