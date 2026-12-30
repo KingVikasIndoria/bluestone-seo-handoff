@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "Dec 30, 2026 12:19 PM",
+    "generated_at": "Dec 30, 2026 05:31 PM",
     "start_date": "2026-11-29",
     "end_date": "2026-12-28",
     "strategy_pivot_date": "2026-07-16",
@@ -212730,11 +212730,11 @@
   "gold_rate_pages": {
     "summary": {
       "count": 73,
-      "in_google": 33,
-      "total_clicks": 2,
-      "total_impressions": 275,
-      "ctr": 0.73,
-      "avg_position": 22.5
+      "in_google": 50,
+      "total_clicks": 3,
+      "total_impressions": 467,
+      "ctr": 0.64,
+      "avg_position": 55.4
     },
     "pages": [
       {
@@ -212745,10 +212745,10 @@
         "published_date": "2026-12-28",
         "raw_date": "2026-12-28T00:34:40",
         "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 21,
-        "ctr": 0,
-        "position": 6.0,
+        "clicks": 1,
+        "impressions": 25,
+        "ctr": 4.0,
+        "position": 5.4,
         "last_week_impressions": 0,
         "first_seen": "2026-12-28",
         "in_google": true,
@@ -212757,9 +212757,9 @@
         "top_queries": [
           {
             "query": "bluestone gold rate today",
-            "clicks": 0,
-            "impressions": 6,
-            "position": 6
+            "clicks": 1,
+            "impressions": 7,
+            "position": 5.3
           },
           {
             "query": "gold rate today bluestone",
@@ -212768,10 +212768,22 @@
             "position": 3.7
           },
           {
+            "query": "gold price today bluestone",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 1
+          },
+          {
             "query": "gold rate today bluestone 24 carat",
             "clicks": 0,
             "impressions": 1,
             "position": 1
+          },
+          {
+            "query": "hindi",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 2
           }
         ]
       },
@@ -212784,15 +212796,21 @@
         "raw_date": "2026-12-28T01:06:30",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 13,
+        "impressions": 32,
         "ctr": 0,
-        "position": 21.5,
+        "position": 36.4,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
         "top_queries": [
+          {
+            "query": "gold rate now in kerala",
+            "clicks": 0,
+            "impressions": 8,
+            "position": 6.6
+          },
           {
             "query": "kerala gold rate today",
             "clicks": 0,
@@ -212812,16 +212830,10 @@
             "position": 9
           },
           {
-            "query": "1gm gold rate today in kerala",
+            "query": "gold rate today kerala 22 carat",
             "clicks": 0,
-            "impressions": 1,
-            "position": 9
-          },
-          {
-            "query": "gold rate now in kerala",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 9
+            "impressions": 2,
+            "position": 71
           }
         ]
       },
@@ -212834,9 +212846,9 @@
         "raw_date": "2026-12-28T01:06:35",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 9,
+        "impressions": 22,
         "ctr": 0,
-        "position": 50,
+        "position": 60.5,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
@@ -212876,6 +212888,170 @@
         ]
       },
       {
+        "wp_id": 45615,
+        "title": "Gold Rate in Maharashtra",
+        "link": "https://blog.bluestone.com/gold-rate/maharashtra/",
+        "type": "State",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:31",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 17,
+        "ctr": 0,
+        "position": 51.8,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "gold rate today in maharashtra",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 71
+          },
+          {
+            "query": "gold rate today khopoli",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 52
+          },
+          {
+            "query": "22kt gold rate today 10 gram bhiwandi purchase",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 7
+          },
+          {
+            "query": "22kt gold rate today in navi mumbai maharashtra order",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 10
+          },
+          {
+            "query": "gold rate today khamgaon",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 1
+          }
+        ]
+      },
+      {
+        "wp_id": 45619,
+        "title": "Gold Rate in Uttar Pradesh",
+        "link": "https://blog.bluestone.com/gold-rate/uttar-pradesh/",
+        "type": "State",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:37",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 1,
+        "impressions": 13,
+        "ctr": 7.69,
+        "position": 54.6,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "gold price in up",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 73
+          },
+          {
+            "query": "gold rate today in up 22 carat",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 1
+          },
+          {
+            "query": "bluestone gold rate today 24 carat",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 1
+          }
+        ]
+      },
+      {
+        "wp_id": 45621,
+        "title": "Gold Rate in West Bengal",
+        "link": "https://blog.bluestone.com/gold-rate/west-bengal/",
+        "type": "State",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:39",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 13,
+        "ctr": 0,
+        "position": 37.6,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "today hallmark 22 carat gold price in west bengal sell",
+            "clicks": 0,
+            "impressions": 5,
+            "position": 9.6
+          },
+          {
+            "query": "পশ্চিমবঙ্গে আজ হলমার্ক সোনার দাম",
+            "clicks": 0,
+            "impressions": 3,
+            "position": 6
+          },
+          {
+            "query": "today hallmark 22 carat gold price in west bengal buy",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 10
+          },
+          {
+            "query": "gold rate today purulia",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 1
+          },
+          {
+            "query": "today hallmark 22 carat gold price in west bengal order",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 10
+          }
+        ]
+      },
+      {
+        "wp_id": 44532,
+        "title": "Gold Rate in Karnataka",
+        "link": "https://blog.bluestone.com/gold-rate/karnataka/",
+        "type": "State",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T00:34:41",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 8,
+        "ctr": 0,
+        "position": 72.6,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "today gold rate 916 karnataka",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 10
+          }
+        ]
+      },
+      {
         "wp_id": 45616,
         "title": "Gold Rate in Odisha",
         "link": "https://blog.bluestone.com/gold-rate/odisha/",
@@ -212902,112 +213078,61 @@
         ]
       },
       {
-        "wp_id": 45621,
-        "title": "Gold Rate in West Bengal",
-        "link": "https://blog.bluestone.com/gold-rate/west-bengal/",
+        "wp_id": 45620,
+        "title": "Gold Rate in Uttarakhand",
+        "link": "https://blog.bluestone.com/gold-rate/uttarakhand/",
         "type": "State",
         "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:39",
+        "raw_date": "2026-12-28T01:06:38",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
         "impressions": 3,
         "ctr": 0,
-        "position": 6,
+        "position": 34.7,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
-        "top_queries": [
-          {
-            "query": "today hallmark 22 carat gold price in west bengal sell",
-            "clicks": 0,
-            "impressions": 5,
-            "position": 9.6
-          },
-          {
-            "query": "today hallmark 22 carat gold price in west bengal buy",
-            "clicks": 0,
-            "impressions": 2,
-            "position": 10
-          },
-          {
-            "query": "gold rate today purulia",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 1
-          },
-          {
-            "query": "today hallmark 22 carat gold price in west bengal order",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 10
-          },
-          {
-            "query": "পশ্চিমবঙ্গে আজ হলমার্ক সোনার দাম",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 7
-          }
-        ]
+        "top_queries": []
       },
       {
-        "wp_id": 45615,
-        "title": "Gold Rate in Maharashtra",
-        "link": "https://blog.bluestone.com/gold-rate/maharashtra/",
+        "wp_id": 45612,
+        "title": "Gold Rate in Jammu and Kashmir",
+        "link": "https://blog.bluestone.com/gold-rate/jammu-and-kashmir/",
         "type": "State",
         "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:31",
+        "raw_date": "2026-12-28T01:06:25",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 7,
+        "position": 80,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
-        "top_queries": [
-          {
-            "query": "22kt gold rate today 10 gram bhiwandi purchase",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 7
-          },
-          {
-            "query": "today gold rate boisar",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 9
-          }
-        ]
+        "top_queries": []
       },
       {
-        "wp_id": 45619,
-        "title": "Gold Rate in Uttar Pradesh",
-        "link": "https://blog.bluestone.com/gold-rate/uttar-pradesh/",
+        "wp_id": 45618,
+        "title": "Gold Rate in Tamil Nadu",
+        "link": "https://blog.bluestone.com/gold-rate/tamil-nadu/",
         "type": "State",
         "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:37",
+        "raw_date": "2026-12-28T01:06:36",
         "last_updated": "2026-12-30 12:09",
-        "clicks": 1,
-        "impressions": 1,
-        "ctr": 100,
-        "position": 5,
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 66.5,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
-        "top_queries": [
-          {
-            "query": "bluestone gold rate today 24 carat",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 1
-          }
-        ]
+        "top_queries": []
       },
       {
         "wp_id": 45864,
@@ -213023,9 +213148,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213061,9 +213186,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213080,28 +213205,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45612,
-        "title": "Gold Rate in Jammu and Kashmir",
-        "link": "https://blog.bluestone.com/gold-rate/jammu-and-kashmir/",
-        "type": "State",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:25",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213127,32 +213233,6 @@
             "clicks": 0,
             "impressions": 1,
             "position": 8
-          }
-        ]
-      },
-      {
-        "wp_id": 44532,
-        "title": "Gold Rate in Karnataka",
-        "link": "https://blog.bluestone.com/gold-rate/karnataka/",
-        "type": "State",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T00:34:41",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": [
-          {
-            "query": "today gold rate 916 karnataka",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 10
           }
         ]
       },
@@ -213195,44 +213275,6 @@
         "top_queries": []
       },
       {
-        "wp_id": 45618,
-        "title": "Gold Rate in Tamil Nadu",
-        "link": "https://blog.bluestone.com/gold-rate/tamil-nadu/",
-        "type": "State",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:36",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45620,
-        "title": "Gold Rate in Uttarakhand",
-        "link": "https://blog.bluestone.com/gold-rate/uttarakhand/",
-        "type": "State",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:38",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
         "wp_id": 45585,
         "title": "Gold Rate Today in Delhi (30 Dec 2026)",
         "link": "https://blog.bluestone.com/gold-rate/delhi/",
@@ -213241,9 +213283,9 @@
         "raw_date": "2026-12-28T00:34:45",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 195,
+        "impressions": 230,
         "ctr": 0,
-        "position": 9.3,
+        "position": 10.7,
         "last_week_impressions": 0,
         "first_seen": "2026-12-28",
         "in_google": true,
@@ -213253,13 +213295,13 @@
           {
             "query": "gold price for today in delhi",
             "clicks": 0,
-            "impressions": 146,
+            "impressions": 182,
             "position": 9.1
           },
           {
             "query": "gold rate today in delhi",
             "clicks": 0,
-            "impressions": 54,
+            "impressions": 56,
             "position": 9.9
           },
           {
@@ -213275,10 +213317,10 @@
             "position": 4
           },
           {
-            "query": "gold rate karol bagh",
+            "query": "delhi gold",
             "clicks": 0,
             "impressions": 2,
-            "position": 9
+            "position": 80.5
           }
         ]
       },
@@ -213291,9 +213333,9 @@
         "raw_date": "2026-12-28T00:34:42",
         "last_updated": "2026-12-30 12:09",
         "clicks": 1,
-        "impressions": 17,
-        "ctr": 5.88,
-        "position": 25.7,
+        "impressions": 27,
+        "ctr": 3.7,
+        "position": 40.9,
         "last_week_impressions": 0,
         "first_seen": "2026-12-28",
         "in_google": true,
@@ -213313,22 +213355,22 @@
             "position": 45.7
           },
           {
+            "query": "today gold rate in bangalore",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 8.5
+          },
+          {
+            "query": "1 gram 22 carat gold price buy",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 4
+          },
+          {
             "query": "10 gram 22 carat gold price order",
             "clicks": 0,
             "impressions": 1,
             "position": 9
-          },
-          {
-            "query": "10 gram gold price in 2024 order",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 6
-          },
-          {
-            "query": "22k 10 gram gold price sell",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 11
           }
         ]
       },
@@ -213341,9 +213383,9 @@
         "raw_date": "2026-12-28T01:06:46",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 5,
+        "impressions": 18,
         "ctr": 0.0,
-        "position": 35.8,
+        "position": 50.9,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
@@ -213363,22 +213405,22 @@
             "position": 5
           },
           {
+            "query": "24 carat 100 gram gold price today purchase",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 11
+          },
+          {
+            "query": "916 gold rate today bhubaneswar",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 5
+          },
+          {
             "query": "gold rate today bbsr",
             "clicks": 0,
             "impressions": 1,
             "position": 10
-          },
-          {
-            "query": "today gold price bhubaneswar",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 10
-          },
-          {
-            "query": "white gold price today per gram",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 1
           }
         ]
       },
@@ -213391,9 +213433,9 @@
         "raw_date": "2026-12-28T01:06:50",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 4,
+        "impressions": 13,
         "ctr": 0,
-        "position": 66.8,
+        "position": 71.4,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
@@ -213405,8 +213447,33 @@
             "clicks": 0,
             "impressions": 5,
             "position": 56.6
+          },
+          {
+            "query": "today gold rate jalgaon",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 79.5
           }
         ]
+      },
+      {
+        "wp_id": 45627,
+        "title": "Gold Rate Today in Jalandhar (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/punjab/jalandhar/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:49",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 9,
+        "ctr": 0,
+        "position": 65.7,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
       },
       {
         "wp_id": 45634,
@@ -213417,15 +213484,41 @@
         "raw_date": "2026-12-28T01:06:56",
         "last_updated": "2026-12-30 12:10",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 4,
         "ctr": 0,
-        "position": 6,
+        "position": 37.2,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-28",
         "top_queries": []
+      },
+      {
+        "wp_id": 45629,
+        "title": "Gold Rate Today in Jammu (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/jammu-and-kashmir/jammu/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:51",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 4,
+        "ctr": 0,
+        "position": 69,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "gold price today jammu",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 70
+          }
+        ]
       },
       {
         "wp_id": 45623,
@@ -213436,9 +213529,9 @@
         "raw_date": "2026-12-28T01:06:45",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 4,
         "ctr": 0,
-        "position": 4,
+        "position": 65.2,
         "last_week_impressions": 0,
         "first_seen": "",
         "in_google": true,
@@ -213454,6 +213547,134 @@
         ]
       },
       {
+        "wp_id": 45622,
+        "title": "Gold Rate Today in Ranchi (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/jharkhand/ranchi/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:44",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 4,
+        "ctr": 0,
+        "position": 63.5,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "gold price in ranchi",
+            "clicks": 0,
+            "impressions": 2,
+            "position": 67
+          }
+        ]
+      },
+      {
+        "wp_id": 45631,
+        "title": "Gold Rate Today in Sangli (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/maharashtra/sangli/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:53",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 4,
+        "ctr": 0,
+        "position": 57.5,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
+      },
+      {
+        "wp_id": 45625,
+        "title": "Gold Rate Today in Mysore (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/karnataka/mysore/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:47",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 75.3,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
+      },
+      {
+        "wp_id": 45636,
+        "title": "Gold Rate Today in Siliguri (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/west-bengal/siliguri/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:58",
+        "last_updated": "2026-12-30 12:10",
+        "clicks": 0,
+        "impressions": 3,
+        "ctr": 0,
+        "position": 69,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
+      },
+      {
+        "wp_id": 45626,
+        "title": "Gold Rate Today in Aurangabad (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/maharashtra/aurangabad/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:48",
+        "last_updated": "2026-12-30 12:09",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 75,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": [
+          {
+            "query": "today gold rate in bafna aurangabad 24 carat",
+            "clicks": 0,
+            "impressions": 1,
+            "position": 9
+          }
+        ]
+      },
+      {
+        "wp_id": 45637,
+        "title": "Gold Rate Today in Solapur (30 Dec 2026)",
+        "link": "https://blog.bluestone.com/gold-rate/maharashtra/solapur/",
+        "type": "City",
+        "published_date": "2026-12-28",
+        "raw_date": "2026-12-28T01:06:59",
+        "last_updated": "2026-12-30 12:10",
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 84.5,
+        "last_week_impressions": 0,
+        "first_seen": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-28",
+        "top_queries": []
+      },
+      {
         "wp_id": 45992,
         "title": "Gold Rate Today in Agra (30 Dec 2026)",
         "link": "https://blog.bluestone.com/gold-rate/uttar-pradesh/agra/",
@@ -213467,9 +213688,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213486,9 +213707,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213524,9 +213745,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213543,36 +213764,10 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45626,
-        "title": "Gold Rate Today in Aurangabad (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/maharashtra/aurangabad/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:48",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
         "in_google": true,
         "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": [
-          {
-            "query": "today gold rate in bafna aurangabad 24 carat",
-            "clicks": 0,
-            "impressions": 1,
-            "position": 9
-          }
-        ]
+        "last_crawl": "2026-12-30",
+        "top_queries": []
       },
       {
         "wp_id": 45633,
@@ -213645,9 +213840,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213803,44 +213998,6 @@
         "top_queries": []
       },
       {
-        "wp_id": 45627,
-        "title": "Gold Rate Today in Jalandhar (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/punjab/jalandhar/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:49",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45629,
-        "title": "Gold Rate Today in Jammu (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/jammu-and-kashmir/jammu/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:51",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
         "wp_id": 45875,
         "title": "Gold Rate Today in Jamshedpur (30 Dec 2026)",
         "link": "https://blog.bluestone.com/gold-rate/jharkhand/jamshedpur/",
@@ -213854,9 +214011,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213892,9 +214049,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213930,9 +214087,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -213980,25 +214137,6 @@
         "type": "City",
         "published_date": "2026-12-28",
         "raw_date": "2026-12-28T01:06:52",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45625,
-        "title": "Gold Rate Today in Mysore (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/karnataka/mysore/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:47",
         "last_updated": "2026-12-30 12:09",
         "clicks": 0,
         "impressions": 0,
@@ -214063,8 +214201,8 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Crawled - currently not indexed",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
         "last_crawl": "2026-12-30",
         "top_queries": []
       },
@@ -214101,9 +214239,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -214145,25 +214283,6 @@
         "top_queries": []
       },
       {
-        "wp_id": 45622,
-        "title": "Gold Rate Today in Ranchi (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/jharkhand/ranchi/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:44",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
         "wp_id": 45871,
         "title": "Gold Rate Today in Ratlam (30 Dec 2026)",
         "link": "https://blog.bluestone.com/gold-rate/madhya-pradesh/ratlam/",
@@ -214177,9 +214296,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -214189,63 +214308,6 @@
         "type": "City",
         "published_date": "2026-12-28",
         "raw_date": "2026-12-28T01:06:57",
-        "last_updated": "2026-12-30 12:10",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45631,
-        "title": "Gold Rate Today in Sangli (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/maharashtra/sangli/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:53",
-        "last_updated": "2026-12-30 12:09",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45636,
-        "title": "Gold Rate Today in Siliguri (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/west-bengal/siliguri/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:58",
-        "last_updated": "2026-12-30 12:10",
-        "clicks": 0,
-        "impressions": 0,
-        "ctr": 0.0,
-        "position": 0.0,
-        "last_week_impressions": 0,
-        "first_seen": "",
-        "in_google": true,
-        "coverage": "Submitted and indexed",
-        "last_crawl": "2026-12-28",
-        "top_queries": []
-      },
-      {
-        "wp_id": 45637,
-        "title": "Gold Rate Today in Solapur (30 Dec 2026)",
-        "link": "https://blog.bluestone.com/gold-rate/maharashtra/solapur/",
-        "type": "City",
-        "published_date": "2026-12-28",
-        "raw_date": "2026-12-28T01:06:59",
         "last_updated": "2026-12-30 12:10",
         "clicks": 0,
         "impressions": 0,
@@ -214310,9 +214372,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -214329,9 +214391,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "URL is unknown to Google",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
@@ -214348,9 +214410,9 @@
         "position": 0.0,
         "last_week_impressions": 0,
         "first_seen": "",
-        "in_google": false,
-        "coverage": "Discovered - currently not indexed",
-        "last_crawl": "",
+        "in_google": true,
+        "coverage": "Submitted and indexed",
+        "last_crawl": "2026-12-30",
         "top_queries": []
       },
       {
