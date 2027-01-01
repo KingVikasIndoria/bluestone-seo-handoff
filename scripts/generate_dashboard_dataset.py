@@ -12,12 +12,13 @@ import json
 import sys
 import html
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as FuturesTimeout
 from datetime import datetime, timedelta
 from pathlib import Path
 import requests
 import csv
 
+from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
@@ -186,29 +187,51 @@ def gold_fresh_search_data(service):
     queries = {k: sorted(v.values(), key=lambda x: (x["clicks"], x["impressions"]), reverse=True) for k, v in queries.items()}
     return pages, queries
 
-def gold_index_status(service, links):
-    """Google's URL Inspection verdict for each gold rate page (30 calls; quota is 2,000/day)."""
-    out = {}
-    for link in links:
-        try:
-            r = service.urlInspection().index().inspect(
-                body={"inspectionUrl": link, "siteUrl": SITE_URL}).execute()
-            st = r.get("inspectionResult", {}).get("indexStatusResult", {})
-            out[link] = {"indexed": st.get("verdict") == "PASS", "coverage": st.get("coverageState", ""),
-                         "last_crawl": (st.get("lastCrawlTime") or "")[:10]}
-        except Exception as e:
-            print(f"⚠️ URL Inspection failed for {link}: {e}")
-    print(f"🔎 URL Inspection: {sum(v['indexed'] for v in out.values())}/{len(links)} gold rate pages indexed")
+INSPECT_WORKERS = 10
+INSPECT_CALL_TIMEOUT = 20  # seconds for one URL
+INSPECT_BUDGET = 60        # seconds for all URLs; the Apps Script mailer gives up after 5 minutes in total
+
+def gold_index_status(creds, links):
+    """Google's URL Inspection verdict for each gold rate page (one call per page; quota is 2,000/day).
+    Runs in parallel within INSPECT_BUDGET; a page with no answer in time is left out, and
+    'In Google' then falls back to the indexed history."""
+    def inspect(link):
+        with AuthorizedSession(creds) as session:  # one session per call: sessions are not thread-safe
+            r = session.post("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+                             json={"inspectionUrl": link, "siteUrl": SITE_URL},
+                             timeout=INSPECT_CALL_TIMEOUT, max_allowed_time=INSPECT_CALL_TIMEOUT)
+        r.raise_for_status()
+        st = r.json().get("inspectionResult", {}).get("indexStatusResult", {})
+        return {"indexed": st.get("verdict") == "PASS", "coverage": st.get("coverageState", ""),
+                "last_crawl": (st.get("lastCrawlTime") or "")[:10]}
+
+    out, started = {}, time.time()
+    executor = ThreadPoolExecutor(max_workers=INSPECT_WORKERS)
+    futures = {executor.submit(inspect, link): link for link in links}
+    try:
+        for f in as_completed(futures, timeout=INSPECT_BUDGET):
+            try:
+                out[futures[f]] = f.result()
+            except Exception as e:
+                print(f"⚠️ URL Inspection failed for {futures[f]}: {e}")
+    except FuturesTimeout:
+        print(f"⚠️ URL Inspection stopped after {INSPECT_BUDGET}s")
+    finally:
+        for f in futures:
+            f.cancel()
+        executor.shutdown(wait=False)
+    print(f"🔎 URL Inspection: {sum(v['indexed'] for v in out.values())} indexed, "
+          f"{len(out)}/{len(links)} gold rate pages checked in {time.time() - started:.0f}s")
     return out
 
-def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed_map, w3_page_map, indexed_history, service=None):
+def build_gold_rate_pages(wp_pages, gsc_page_map, queries_by_page, first_indexed_map, w3_page_map, indexed_history, service=None, creds=None):
     """Rows for the Gold rate pages section. GSC is matched on the full URL only, because
     city slugs such as 'delhi' could clash with a blog post's slug. With a service, search numbers
     come from fresh data up to today and 'In Google' from URL Inspection."""
     if service is not None:
         fresh_pages, fresh_queries = gold_fresh_search_data(service)
         gsc_page_map, queries_by_page = fresh_pages, fresh_queries
-        status = gold_index_status(service, [normalize_url(p.get("link", "")) for p in wp_pages])
+        status = gold_index_status(creds, [normalize_url(p.get("link", "")) for p in wp_pages])
     else:
         status = {}
     rows = []
@@ -573,7 +596,7 @@ def main():
     wp_posts = fetch_wp_posts_parallel()
     gsc_page_map, queries_by_page, raw_daily_rows, devices, first_indexed_map, w1_page_map, w2_page_map, w3_page_map, week_labels = fetch_gsc_data(service)
     gold_rate_pages = build_gold_rate_pages(fetch_gold_rate_pages(), gsc_page_map, queries_by_page,
-                                            first_indexed_map, w3_page_map, indexed_history, service)
+                                            first_indexed_map, w3_page_map, indexed_history, service, creds)
 
     processed_blogs = []
     seen_urls = set()
